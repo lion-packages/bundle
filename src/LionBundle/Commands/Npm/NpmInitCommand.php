@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Lion\Bundle\Commands\Npm;
 
-use Lion\Bundle\Commands\Lion\Npm\NpmInitCommand as LionNpmInitCommand;
-
 /**
  * Initialize a project with Vite.JS/Astro.
  */
-class NpmInitCommand extends LionNpmInitCommand
+class NpmInitCommand extends \Lion\Bundle\Commands\Lion\Npm\NpmInitCommand
 {
     /**
      * Configures the current command.
