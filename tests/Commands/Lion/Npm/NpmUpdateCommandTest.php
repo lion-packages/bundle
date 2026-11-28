@@ -20,7 +20,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 class NpmUpdateCommandTest extends Test
 {
     private const string PROJECT_NAME = 'test-app';
-    private const string OUTPUT_MESSAGE_INIT_PROJECT = 'project has been generated successfully';
+    private const string OUTPUT_MESSAGE_INIT_PROJECT = 'Project created';
     private const string OUTPUT_MESSAGE_UPDATE = 'Dependencies have been updated';
 
     private CommandTester $commandTesterNpmIn;
@@ -62,7 +62,7 @@ class NpmUpdateCommandTest extends Test
     }
 
     /**
-     * @throws ReflectionException
+     * @throws ReflectionException If the property does not exist in the reflected class.
      */
     #[Testing]
     public function setKernel(): void

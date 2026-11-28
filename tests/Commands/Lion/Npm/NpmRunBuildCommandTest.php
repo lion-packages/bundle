@@ -22,7 +22,7 @@ class NpmRunBuildCommandTest extends Test
 {
     private const string PROJECT_NAME = 'test-app';
     private const string DIST_PATH = 'resources/' . self::PROJECT_NAME . '/dist/';
-    private const string OUTPUT_MESSAGE_INIT_PROJECT = 'project has been generated successfully';
+    private const string OUTPUT_MESSAGE_INIT_PROJECT = 'Project created';
     private const string OUTPUT_MESSAGE_INSTALL = 'Dependencies have been installed';
     private const string OUTPUT_MESSAGE_BUILD = 'Project dist has been generated';
 

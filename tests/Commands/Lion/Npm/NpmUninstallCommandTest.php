@@ -21,7 +21,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 class NpmUninstallCommandTest extends Test
 {
     private const string PROJECT_NAME = 'test-app';
-    private const string OUTPUT_MESSAGE_INIT_PROJECT = 'project has been generated successfully';
+    private const string OUTPUT_MESSAGE_INIT_PROJECT = 'Project created';
     private const string OUTPUT_MESSAGE_INSTALL = 'Dependencies have been installed';
     private const string OUTPUT_MESSAGE_UNINSTALL = 'Dependencies have been uninstalled';
 
