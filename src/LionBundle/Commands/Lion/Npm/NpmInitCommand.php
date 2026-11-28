@@ -10,6 +10,7 @@ use Lion\Command\Kernel;
 use LogicException;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -17,6 +18,16 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class NpmInitCommand extends MenuCommand
 {
+    /**
+     * Define the JavaScript language.
+     */
+    public const string LANGUAGE_TEMPLATE_JAVASCRIPT = 'js';
+
+    /**
+     * Define the TypeScript language.
+     */
+    public const string LANGUAGE_TEMPLATE_TYPESCRIPT = 'ts';
+
     /**
      * Defines a Vite.js project.
      */
@@ -36,27 +47,37 @@ class NpmInitCommand extends MenuCommand
     ];
 
     /**
-     * List of templates available to create vite projects.
+     * Define a React template.
+     */
+    public const string TEMPLATE_REACT = 'React';
+
+    /**
+     * Define an Electron template.
+     */
+    public const string TEMPLATE_ELECTRON = 'Electron';
+
+    /**
+     * List of templates available to create Vite projects.
      */
     public const array TEMPLATES_VITE = [
         'Vanilla',
         'Vue',
-        'React',
+        self::TEMPLATE_REACT,
         'Preact',
         'Lit',
         'Svelte',
         'Solid',
         'Qwik',
-        'Electron',
+        self::TEMPLATE_ELECTRON,
     ];
 
     /**
-     * List of templates available to create electron-vite projects.
+     * List of templates available to create Electron-Vite projects.
      */
     public const array TEMPLATES_VITE_ELECTRON = [
         'Vanilla',
         'Vue',
-        'React',
+        self::TEMPLATE_REACT,
         'Svelte',
         'Solid',
     ];
@@ -65,8 +86,8 @@ class NpmInitCommand extends MenuCommand
      * List of languages available to create a project.
      */
     public const array TYPES = [
-        'js',
-        'ts',
+        self::LANGUAGE_TEMPLATE_JAVASCRIPT,
+        self::LANGUAGE_TEMPLATE_TYPESCRIPT,
     ];
 
     /**
@@ -102,7 +123,8 @@ class NpmInitCommand extends MenuCommand
         $this
             ->setName('npm:init')
             ->setDescription('Command to create Javascript projects with Vite.JS/Astro.')
-            ->addArgument('project', InputArgument::OPTIONAL, "Project's name.", 'app');
+            ->addArgument('project', InputArgument::OPTIONAL, "Project's name.", 'app')
+            ->addOption('yes', 'y', InputOption::VALUE_NONE, 'Initialize a basic project with npm init -y.');
     }
 
     /**
@@ -162,17 +184,36 @@ class NpmInitCommand extends MenuCommand
             return parent::FAILURE;
         }
 
-        $this->store->folder('resources/');
+        $this->store->folder("resources/{$this->project}/");
 
-        $this->initProjects();
+        /** @var bool $isYes */
+        $isYes = $input->getOption('yes');
+
+        if ($isYes) {
+            $this->createBasicNpmProject();
+        } else {
+            $this->initProjects();
+        }
 
         $output->writeln($this->warningOutput("\t>>  RESOURCES: {$this->project}"));
 
         $output->writeln($this->successOutput(
-            "\t>>  RESOURCES: 'resources/{$this->project}/' project has been generated successfully."
+            "\t>>  RESOURCES: Project created 'resources/{$this->project}/'."
         ));
 
         return parent::SUCCESS;
+    }
+
+    /**
+     * Initialize a basic NPM project using `npm init -y`.
+     *
+     * @return void
+     */
+    private function createBasicNpmProject(): void
+    {
+        $command = "cd resources/{$this->project}/ && npm init -y --silent";
+
+        $this->kernel->execute($command);
     }
 
     /**
@@ -184,7 +225,7 @@ class NpmInitCommand extends MenuCommand
     {
         $projectType = $this->selectedTemplate(self::PROJECTS_TEMPLATE, self::PROJECT_VITE, 0);
 
-        if ('Astro' === $projectType) {
+        if (self::PROJECT_ASTRO === $projectType) {
             $this->createAstroProject();
         } else {
             /** @var string $template */
@@ -193,7 +234,7 @@ class NpmInitCommand extends MenuCommand
                 ->lower()
                 ->get();
 
-            if ('electron' === $template) {
+            if ($this->str->of(self::TEMPLATE_ELECTRON)->lower()->get() === $template) {
                 /** @var string $electronTemplate */
                 $electronTemplate = $this->str
                     ->of($this->selectedTemplate(self::TEMPLATES_VITE_ELECTRON))
@@ -222,7 +263,7 @@ class NpmInitCommand extends MenuCommand
     }
 
     /**
-     * Create a vite project and install its dependencies.
+     * Create a Vite project and install its dependencies.
      *
      * @param string $template Project template.
      *
@@ -240,7 +281,7 @@ class NpmInitCommand extends MenuCommand
     }
 
     /**
-     * Create an electron-vite project and install its dependencies.
+     * Create an Electron-Vite project and install its dependencies.
      *
      * @param string $template Project template.
      *
