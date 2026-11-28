@@ -21,7 +21,7 @@ class ProcessCommand
      *
      * @param string $commandString Command that is executed.
      * @param bool $showOutput Enable if the command is executed in real time.
-     * @param array<int, string> $replacements List of text that must be replaced.
+     * @param array<string, string> $replacements List of text that must be replaced.
      * @param bool $tty
      *
      * @return void
