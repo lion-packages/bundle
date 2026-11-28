@@ -20,7 +20,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 class NpmInstallCommandTest extends Test
 {
     private const string PROJECT_NAME = 'test-app';
-    private const string OUTPUT_MESSAGE_INIT_PROJECT = 'project has been generated successfully';
+    private const string OUTPUT_MESSAGE_INIT_PROJECT = 'Project created';
     private const string OUTPUT_MESSAGE_INSTALL = 'Dependencies have been installed';
     private const string OUTPUT_MESSAGE_DEV_INSTALL = 'Dependencies have been installed (devDependencies)';
 
@@ -63,7 +63,7 @@ class NpmInstallCommandTest extends Test
     }
 
     /**
-     * @throws ReflectionException
+     * @throws ReflectionException If the property does not exist in the reflected class.
      */
     #[Testing]
     public function setKernel(): void

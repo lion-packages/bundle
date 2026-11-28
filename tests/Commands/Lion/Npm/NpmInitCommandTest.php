@@ -19,7 +19,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 class NpmInitCommandTest extends Test
 {
     private const string PROJECT_NAME = 'test-app';
-    private const string OUTPUT_MESSAGE = 'project has been generated successfully';
+    private const string OUTPUT_MESSAGE = 'Project created';
     private const string OUTPUT_MESSAGE_ERROR = 'A resource with this name already exists';
 
     private CommandTester $commandTester;
@@ -62,13 +62,26 @@ class NpmInitCommandTest extends Test
     }
 
     #[Testing]
-    public function executeViteProject(): void
+    public function executeBasicNpmProject(): void
+    {
+        $commandExecute = $this->commandTester->execute([
+            'project' => self::PROJECT_NAME,
+            '--yes' => true,
+        ]);
+
+        $this->assertSame(Command::SUCCESS, $commandExecute);
+        $this->assertStringContainsString(self::OUTPUT_MESSAGE, $this->commandTester->getDisplay());
+        $this->assertFileExists('resources/' . self::PROJECT_NAME . '/package.json');
+    }
+
+    #[Testing]
+    public function executeViteProjectWithReactJavascript(): void
     {
         $commandExecute = $this->commandTester
             ->setInputs([
-                0,
-                2,
-                0,
+                NpmInitCommand::PROJECT_VITE,
+                NpmInitCommand::TEMPLATE_REACT,
+                NpmInitCommand::LANGUAGE_TEMPLATE_JAVASCRIPT,
             ])
             ->execute([
                 'project' => self::PROJECT_NAME,
@@ -83,7 +96,7 @@ class NpmInitCommandTest extends Test
     {
         $commandExecute = $this->commandTester
             ->setInputs([
-                1,
+                NpmInitCommand::PROJECT_ASTRO,
             ])
             ->execute([
                 'project' => self::PROJECT_NAME,
@@ -98,9 +111,9 @@ class NpmInitCommandTest extends Test
     {
         $commandExecute = $this->commandTester
             ->setInputs([
-                0,
-                2,
-                0,
+                NpmInitCommand::PROJECT_VITE,
+                NpmInitCommand::TEMPLATE_REACT,
+                NpmInitCommand::LANGUAGE_TEMPLATE_JAVASCRIPT,
             ])
             ->execute([
                 'project' => self::PROJECT_NAME,
@@ -117,10 +130,10 @@ class NpmInitCommandTest extends Test
     {
         $commandExecute = $this->commandTester
             ->setInputs([
-                0,
-                8,
-                2,
-                0,
+                NpmInitCommand::PROJECT_VITE,
+                NpmInitCommand::TEMPLATE_ELECTRON,
+                NpmInitCommand::TEMPLATE_REACT,
+                NpmInitCommand::LANGUAGE_TEMPLATE_JAVASCRIPT,
             ])
             ->execute([
                 'project' => self::PROJECT_NAME,
