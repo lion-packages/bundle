@@ -5,21 +5,16 @@ declare(strict_types=1);
 namespace Lion\Bundle\Interface;
 
 /**
- * Implement abstract methods for factories
+ * Implement abstract methods for factories.
  */
 interface FactoryInterface
 {
     /**
-     * Defines the factory columns
+     * Define the factory's default state or resolve an instance.
      *
-     * @return array<int, string>
-     */
-    public static function columns(): array;
-
-    /**
-     * Define the model's default state
+     * @param mixed ...$args Optional arguments to resolve or build the definition.
      *
-     * @return array<int|string, array<int|string, bool|float|int|null|string>|bool|float|int|null|string>
+     * @return mixed
      */
-    public static function definition(): array;
+    public static function definition(mixed ...$args): mixed;
 }
