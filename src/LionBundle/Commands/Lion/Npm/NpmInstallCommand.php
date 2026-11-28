@@ -50,7 +50,7 @@ class NpmInstallCommand extends MenuCommand
     }
 
     /**
-     * Executes the current command
+     * Executes the current command.
      *
      * This method is not abstract because you can use this class as a concrete
      * class. In this case, instead of defining the execute() method, you set the
@@ -96,7 +96,7 @@ class NpmInstallCommand extends MenuCommand
 
         $this->kernel->execute($command);
 
-        $output->writeln($this->warningOutput("\n\t>>  RESOURCES: {$project}"));
+        $output->writeln($this->warningOutput("\n>> RESOURCES: {$project}"));
 
         if ('' != $packages) {
             $join = $this->arr->of(explode(' ', $packages))->join(', ');
@@ -104,10 +104,10 @@ class NpmInstallCommand extends MenuCommand
             $devText = $isDev ? ' (devDependencies)' : '';
 
             $output->writeln(
-                $this->successOutput("\t>>  RESOURCES: Dependencies have been installed{$devText}: {$join}")
+                $this->successOutput(">> RESOURCES: Dependencies have been installed{$devText}: ({$join})")
             );
         } else {
-            $output->writeln($this->successOutput("\t>>  RESOURCES: Dependencies have been installed"));
+            $output->writeln($this->successOutput(">> RESOURCES: Dependencies have been installed."));
         }
 
         return parent::SUCCESS;

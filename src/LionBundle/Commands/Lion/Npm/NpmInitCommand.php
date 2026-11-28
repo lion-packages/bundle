@@ -179,7 +179,7 @@ class NpmInitCommand extends MenuCommand
         $this->project = $project;
 
         if (isSuccess($this->store->exist("resources/{$this->project}/"))) {
-            $output->writeln($this->warningOutput("\t>>  RESOURCES: A resource with this name already exists."));
+            $output->writeln($this->warningOutput(">> RESOURCES: A resource with this name already exists."));
 
             return parent::FAILURE;
         }
@@ -195,10 +195,10 @@ class NpmInitCommand extends MenuCommand
             $this->initProjects();
         }
 
-        $output->writeln($this->warningOutput("\t>>  RESOURCES: {$this->project}"));
+        $output->writeln($this->warningOutput(">> RESOURCES: {$this->project}"));
 
         $output->writeln($this->successOutput(
-            "\t>>  RESOURCES: Project created 'resources/{$this->project}/'."
+            ">> RESOURCES: Project created 'resources/{$this->project}/'."
         ));
 
         return parent::SUCCESS;

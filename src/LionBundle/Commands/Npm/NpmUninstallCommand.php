@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Lion\Bundle\Commands\Npm;
 
-use Lion\Bundle\Commands\Lion\Npm\NpmUninstallCommand as LionNpmUninstallCommand;
-
 /**
  * Uninstall project dependencies using NPM.
  */
-class NpmUninstallCommand extends LionNpmUninstallCommand
+class NpmUninstallCommand extends \Lion\Bundle\Commands\Lion\Npm\NpmUninstallCommand
 {
     /**
      * Configures the current command.

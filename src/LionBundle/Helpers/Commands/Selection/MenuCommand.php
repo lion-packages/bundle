@@ -150,7 +150,7 @@ class MenuCommand extends Command
         $defaultProject = reset($projects);
 
         if (count($projects) <= 1) {
-            $this->output->writeln($this->warningOutput('(default: ' . $defaultProject . ')'));
+            $this->output->writeln($this->infoOutput(">> DEFAULT: " . $defaultProject));
 
             return $defaultProject;
         }
@@ -158,14 +158,14 @@ class MenuCommand extends Command
         /** @var QuestionHelper $helper */
         $helper = $this->getHelper('question');
 
-        $choiseQuestion = new ChoiceQuestion(
-            ('Select project ' . $this->warningOutput('(default: ' . $defaultProject . ')')),
+        $choiceQuestion = new ChoiceQuestion(
+            ('Select project ' . $this->warningOutput('(DEFAULT: ' . $defaultProject . ')')),
             $projects,
             0
         );
 
         /** @var string $response */
-        $response = $helper->ask($this->input, $this->output, $choiseQuestion);
+        $response = $helper->ask($this->input, $this->output, $choiceQuestion);
 
         return $response;
     }
@@ -190,7 +190,7 @@ class MenuCommand extends Command
         $helper = $this->getHelper('question');
 
         $choiceQuestion = new ChoiceQuestion(
-            "Select the type of template {$this->warningOutput("(default: '{$defaultTemplate}')")}",
+            "Select the type of template {$this->warningOutput("(DEFAULT: '{$defaultTemplate}')")}",
             $templates,
             $defaultIndex
         );
@@ -215,7 +215,7 @@ class MenuCommand extends Command
         /** @var QuestionHelper $helper */
         $helper = $this->getHelper('question');
 
-        $choiceQuestion = new ChoiceQuestion("Select type {$this->warningOutput("(default: 'js')")}", $types, 0);
+        $choiceQuestion = new ChoiceQuestion("Select type {$this->warningOutput("(DEFAULT: 'js')")}", $types, 0);
 
         /** @var string $type */
         $type = $helper->ask($this->input, $this->output, $choiceQuestion);

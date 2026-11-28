@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Lion\Bundle\Commands\Npm;
 
-use Lion\Bundle\Commands\Lion\Npm\NpmInstallCommand as LionNpmInstallCommand;
-
 /**
  * Install the project dependencies using NPM.
  */
-class NpmInstallCommand extends LionNpmInstallCommand
+class NpmInstallCommand extends \Lion\Bundle\Commands\Lion\Npm\NpmInstallCommand
 {
     /**
      * Configures the current command.
