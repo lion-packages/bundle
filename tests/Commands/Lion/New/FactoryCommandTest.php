@@ -19,14 +19,14 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 class FactoryCommandTest extends Test
 {
-    private const string URL_PATH = './database/Factory/';
-    private const string NAMESPACE_CLASS = 'Database\\Factory\\';
+    private const string APP_PATH = './app/Factory/';
+    private const string APP_NAMESPACE = 'App\\Factory\\';
+    private const string DB_PATH = './database/Factory/';
+    private const string DB_NAMESPACE = 'Database\\Factory\\';
     private const string CLASS_NAME = 'TestFactory';
-    private const string OBJECT_NAME = self::NAMESPACE_CLASS . self::CLASS_NAME;
     private const string FILE_NAME = self::CLASS_NAME . '.php';
     private const string OUTPUT_MESSAGE = 'The factory has been generated successfully.';
     private const array METHOD = [
-        'columns',
         'definition',
     ];
 
@@ -34,9 +34,8 @@ class FactoryCommandTest extends Test
     private FactoryCommand $factoryCommand;
 
     /**
-     * @throws ReflectionException
-     * @throws DependencyException
-     * @throws NotFoundException
+     * @throws DependencyException Error while resolving the entry.
+     * @throws NotFoundException No entry found for the given name.
      */
     protected function setUp(): void
     {
@@ -51,7 +50,9 @@ class FactoryCommandTest extends Test
 
         $this->commandTester = new CommandTester($application->find('new:factory'));
 
-        $this->createDirectory(self::URL_PATH);
+        $this->createDirectory(self::APP_PATH);
+
+        $this->createDirectory(self::DB_PATH);
 
         $this->initReflection($this->factoryCommand);
     }
@@ -59,6 +60,8 @@ class FactoryCommandTest extends Test
     protected function tearDown(): void
     {
         $this->rmdirRecursively('./app/');
+
+        $this->rmdirRecursively('./database/');
     }
 
     /**
@@ -84,25 +87,47 @@ class FactoryCommandTest extends Test
     #[Testing]
     public function execute(): void
     {
+        $objectName = self::APP_NAMESPACE . self::CLASS_NAME;
+
         $this->assertSame(Command::SUCCESS, $this->commandTester->execute([
             'factory' => self::CLASS_NAME,
         ]));
 
         $this->assertStringContainsString(self::OUTPUT_MESSAGE, $this->commandTester->getDisplay());
-        $this->assertFileExists(self::URL_PATH . self::FILE_NAME);
+        $this->assertFileExists(self::APP_PATH . self::FILE_NAME);
 
         /** @phpstan-ignore-next-line */
-        $objClass = new (self::OBJECT_NAME)();
+        $objClass = new ($objectName)();
 
         $this->assertIsObject($objClass);
         /** @phpstan-ignore-next-line */
-        $this->assertInstanceOf(self::OBJECT_NAME, $objClass);
+        $this->assertInstanceOf($objectName, $objClass);
         $this->assertSame(self::METHOD, get_class_methods($objClass));
+        /** @phpstan-ignore-next-line */
+        $this->assertNull($objClass->definition());
+    }
+
+    #[Testing]
+    public function executeDatabase(): void
+    {
+        $objectName = self::DB_NAMESPACE . self::CLASS_NAME;
+
+        $this->assertSame(Command::SUCCESS, $this->commandTester->execute([
+            'factory' => self::CLASS_NAME,
+            '--database' => true,
+        ]));
+
+        $this->assertStringContainsString(self::OUTPUT_MESSAGE, $this->commandTester->getDisplay());
+        $this->assertFileExists(self::DB_PATH . self::FILE_NAME);
 
         /** @phpstan-ignore-next-line */
-        $definition = $objClass->definition();
+        $objClass = new ($objectName)();
 
-        $this->assertIsArray($definition);
-        $this->assertCount(1, $definition);
+        $this->assertIsObject($objClass);
+        /** @phpstan-ignore-next-line */
+        $this->assertInstanceOf($objectName, $objClass);
+        $this->assertSame(self::METHOD, get_class_methods($objClass));
+        /** @phpstan-ignore-next-line */
+        $this->assertNull($objClass->definition());
     }
 }
