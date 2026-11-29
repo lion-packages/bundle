@@ -12,8 +12,13 @@ use Lion\Route\Interface\MiddlewareInterface;
 /**
  * Responsible for filtering and validating the defined web routes.
  */
-class RouteMiddleware implements MiddlewareInterface
+class RouteListMiddleware implements MiddlewareInterface
 {
+    /**
+     * Security header for accessing protected routes.
+     */
+    public const string HTTP_HEADER_LION_AUTH = 'HTTP_LION_AUTH';
+
     /**
      * Filter name.
      *
@@ -28,11 +33,11 @@ class RouteMiddleware implements MiddlewareInterface
      */
     public function process(): void
     {
-        if (empty($_SERVER['HTTP_LION_AUTH'])) {
+        if (empty($_SERVER[self::HTTP_HEADER_LION_AUTH])) {
             throw new MiddlewareException('Secure hash not found.', Status::ERROR, Http::UNAUTHORIZED);
         }
 
-        if ($_ENV['SERVER_HASH'] != $_SERVER['HTTP_LION_AUTH']) {
+        if (env('SERVER_HASH') != $_SERVER[self::HTTP_HEADER_LION_AUTH]) {
             throw new MiddlewareException(
                 'You do not have access to this resource.',
                 Status::ERROR,

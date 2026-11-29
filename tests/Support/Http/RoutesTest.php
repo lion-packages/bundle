@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Http;
 
-use Lion\Bundle\Middleware\RouteMiddleware;
+use Lion\Bundle\Middleware\RouteListMiddleware;
 use Lion\Bundle\Support\Http\Routes;
 use Lion\Test\Test;
 use PHPUnit\Framework\Attributes\Test as Testing;
@@ -23,7 +23,7 @@ class RoutesTest extends Test
         $this->routes = new Routes();
 
         $this->middelware = [
-            'protect-route-list' => RouteMiddleware::class,
+            'protect-route-list' => RouteListMiddleware::class,
         ];
     }
 

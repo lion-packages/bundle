@@ -7,7 +7,7 @@ namespace Tests\Commands\Lion\Route;
 use DI\DependencyException;
 use DI\NotFoundException;
 use Lion\Bundle\Commands\Lion\Route\RouteListCommand;
-use Lion\Bundle\Middleware\RouteMiddleware;
+use Lion\Bundle\Middleware\RouteListMiddleware;
 use Lion\Bundle\Support\Http\Routes;
 use Lion\Dependency\Injection\Container;
 use Lion\Helpers\Arr;
@@ -73,7 +73,7 @@ class RouteListCommandTest extends Test
     public function execute(): void
     {
         $listMiddleware = [
-            'protect-route-list' => RouteMiddleware::class,
+            RouteListMiddleware::NAME => RouteListMiddleware::class,
         ];
 
         Routes::setMiddleware($listMiddleware);
@@ -91,7 +91,7 @@ class RouteListCommandTest extends Test
     public function executeWithMiddlewareOption(): void
     {
         $listMiddleware = [
-            'protect-route-list' => RouteMiddleware::class,
+            RouteListMiddleware::NAME => RouteListMiddleware::class,
         ];
 
         Routes::setMiddleware($listMiddleware);
@@ -104,6 +104,6 @@ class RouteListCommandTest extends Test
 
         $display = $this->commandTester->getDisplay();
 
-        $this->assertStringContainsString(RouteMiddleware::class, $display);
+        $this->assertStringContainsString(RouteListMiddleware::class, $display);
     }
 }
