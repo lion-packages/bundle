@@ -20,6 +20,7 @@ require_once(__DIR__ . '/../vendor/autoload.php');
 use Dotenv\Dotenv;
 use Lion\Bundle\Enums\LogTypeEnum;
 use Lion\Bundle\Helpers\Commands\Queue\TaskQueue;
+use Lion\Bundle\Middleware\RouteListMiddleware;
 use Lion\Bundle\Support\Task;
 use Lion\Database\Driver;
 use Lion\Files\Store;
@@ -116,7 +117,7 @@ Route::prefix('api', function () {
     Route::get('test', fn () => success('test-response'));
     Route::put('test/{id:i}', fn (string $id) => success('test-response: ' . $id));
 
-    Route::middleware(['protect-route-list'], function () {
+    Route::middleware([RouteListMiddleware::NAME], function () {
         Route::delete('test/{id:i}', fn (string $id) => success('test-response: ' . $id));
     });
 });

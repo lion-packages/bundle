@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Lion\Bundle\Middleware\RouteMiddleware;
+use Lion\Bundle\Middleware\RouteListMiddleware;
 use Lion\Bundle\Support\Http\Routes;
 
 /**
@@ -14,5 +14,5 @@ use Lion\Bundle\Support\Http\Routes;
  **/
 
 Routes::setMiddleware([
-    'protect-route-list' => RouteMiddleware::class,
+    RouteListMiddleware::NAME => RouteListMiddleware::class,
 ]);

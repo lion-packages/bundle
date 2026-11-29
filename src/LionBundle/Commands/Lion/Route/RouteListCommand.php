@@ -10,7 +10,6 @@ use Lion\Bundle\Support\Http\Fetch;
 use Lion\Command\Command;
 use Lion\Helpers\Arr;
 use Lion\Helpers\Str;
-use Lion\Route\Helpers\Rules;
 use Lion\Route\Route;
 use LogicException;
 use Symfony\Component\Console\Helper\Table;
@@ -21,21 +20,19 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Lion\Bundle\Support\Http\Routes;
 
 /**
- * Shows a table with the defined web routes and their properties
- *
- * @package Lion\Bundle\Commands\Lion\Route
+ * Shows a table with the defined web routes and their properties.
  */
 class RouteListCommand extends Command
 {
     /**
-     * Modify and build arrays with different indexes or values
+     * Modify and build arrays with different indexes or values.
      *
      * @var Arr $arr
      */
     private Arr $arr;
 
     /**
-     * Modify and construct strings with different formats
+     * Modify and construct strings with different formats.
      *
      * @var Str $str
      */
@@ -189,7 +186,7 @@ class RouteListCommand extends Command
         $fetchRoutes = fetch(
             new Fetch(Route::GET, "{$serverUrl}/route-list", [
                 'headers' => [
-                    'Lion-Auth' => $_ENV['SERVER_HASH'],
+                    'Lion-Auth' => env('SERVER_HASH', ''),
                 ],
             ])
         )
