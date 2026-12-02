@@ -1102,16 +1102,16 @@
         },
         {
             "name": "lion/request",
-            "version": "v8.1.7",
+            "version": "v8.1.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lion-packages/request.git",
-                "reference": "f2b98539e22d129d273a3073aa74438b820860e5"
+                "reference": "abb835d3af0b77870b20c986227b013cf023b405"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lion-packages/request/zipball/f2b98539e22d129d273a3073aa74438b820860e5",
-                "reference": "f2b98539e22d129d273a3073aa74438b820860e5",
+                "url": "https://api.github.com/repos/lion-packages/request/zipball/abb835d3af0b77870b20c986227b013cf023b405",
+                "reference": "abb835d3af0b77870b20c986227b013cf023b405",
                 "shasum": ""
             },
             "require": {
@@ -1138,22 +1138,23 @@
             "description": "Library created to request input data and response requests",
             "support": {
                 "issues": "https://github.com/lion-packages/request/issues",
-                "source": "https://github.com/lion-packages/request/tree/v8.1.7"
+                "source": "https://github.com/lion-packages/request/tree/v8.1.8"
             },
-            "time": "2026-11-16T16:41:00+00:00"
+            "time": "2026-12-02T16:59:13+00:00",
+            "published-time": "2026-12-02T16:59:48+00:00"
         },
         {
             "name": "lion/route",
-            "version": "v13.1.6",
+            "version": "v13.1.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lion-packages/route.git",
-                "reference": "3dedf6c27682c09dcdcbc34c3d8a056aa454622a"
+                "reference": "e3e75aa2938fd8480de9a5618d0562a3acdb43b5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lion-packages/route/zipball/3dedf6c27682c09dcdcbc34c3d8a056aa454622a",
-                "reference": "3dedf6c27682c09dcdcbc34c3d8a056aa454622a",
+                "url": "https://api.github.com/repos/lion-packages/route/zipball/e3e75aa2938fd8480de9a5618d0562a3acdb43b5",
+                "reference": "e3e75aa2938fd8480de9a5618d0562a3acdb43b5",
                 "shasum": ""
             },
             "require": {
@@ -1186,9 +1187,10 @@
             "description": "This library has quick router usage with regular expressions.",
             "support": {
                 "issues": "https://github.com/lion-packages/route/issues",
-                "source": "https://github.com/lion-packages/route/tree/v13.1.6"
+                "source": "https://github.com/lion-packages/route/tree/v13.1.7"
             },
-            "time": "2026-11-17T16:40:03+00:00"
+            "time": "2026-12-02T17:39:28+00:00",
+            "published-time": "2026-12-02T17:40:40+00:00"
         },
         {
             "name": "lion/security",
@@ -4446,16 +4448,16 @@
         },
         {
             "name": "lion/test",
-            "version": "v4.1.7",
+            "version": "v4.1.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lion-packages/test.git",
-                "reference": "316b7496b8f244f230138b8a368fb3f4cd3871e5"
+                "reference": "b09b3573e233ae830b7ae229aa72d6e4ac712ee3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lion-packages/test/zipball/316b7496b8f244f230138b8a368fb3f4cd3871e5",
-                "reference": "316b7496b8f244f230138b8a368fb3f4cd3871e5",
+                "url": "https://api.github.com/repos/lion-packages/test/zipball/b09b3573e233ae830b7ae229aa72d6e4ac712ee3",
+                "reference": "b09b3573e233ae830b7ae229aa72d6e4ac712ee3",
                 "shasum": ""
             },
             "require": {
@@ -4491,7 +4493,8 @@
                 "issues": "https://github.com/lion-packages/test/issues",
                 "source": "https://github.com/lion-packages/test"
             },
-            "time": "2026-11-17T17:33:19+00:00"
+            "time": "2026-12-02T14:49:10+00:00",
+            "published-time": "2026-12-02T14:49:50+00:00"
         },
         {
             "name": "myclabs/deep-copy",
@@ -7451,5 +7454,5 @@
         "ext-tokenizer": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
