@@ -9,6 +9,7 @@ use Exception;
 use Lion\Bundle\Helpers\Commands\Selection\MenuCommand;
 use Lion\Command\Kernel;
 use LogicException;
+use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -34,7 +35,7 @@ class NpmUpdateCommand extends MenuCommand
     }
 
     /**
-     * Configures the current command
+     * Configures the current command.
      *
      * @return void
      */
@@ -42,7 +43,8 @@ class NpmUpdateCommand extends MenuCommand
     {
         $this
             ->setName('npm:update')
-            ->setDescription('Command to install dependencies with npm for a vite project.');
+            ->setDescription('Command to update dependencies with npm for a vite project.')
+            ->addArgument('packages', InputArgument::IS_ARRAY | InputArgument::OPTIONAL, 'Package name.', []);
     }
 
     /**
@@ -59,18 +61,45 @@ class NpmUpdateCommand extends MenuCommand
      *
      * @return int
      *
-     * @throws Exception
-     * @throws LogicException [When this abstract method is not implemented]
+     * @throws Exception If there are no projects available.
+     * @throws LogicException When this abstract method is not implemented.
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $project = $this->selectedProject();
 
-        $this->kernel->execute("cd resources/{$project}/ && npm update --silent");
+        /** @var array<int, string> $packagesList */
+        $packagesList = $input->getArgument('packages');
 
-        $output->writeln($this->warningOutput("\n\t>>  RESOURCES: {$project}"));
+        /** @var string $packages */
+        $packages = $this->str
+            ->of(
+                $this->arr
+                    ->of($packagesList)
+                    ->join(' ')
+            )
+            ->trim()
+            ->get();
 
-        $output->writeln($this->successOutput("\t>>  RESOURCES: Dependencies have been updated."));
+        /** @var string $command */
+        $command = $this->str
+            ->of("cd resources/{$project}/ && npm update --silent {$packages}")
+            ->trim()
+            ->get();
+
+        $this->kernel->execute($command);
+
+        $output->writeln($this->warningOutput(">> RESOURCES: {$project}"));
+
+        if ('' != $packages) {
+            $join = $this->arr->of(explode(' ', $packages))->join(', ');
+
+            $output->writeln(
+                $this->successOutput(">> RESOURCES: Dependencies have been updated: ({$join})")
+            );
+        } else {
+            $output->writeln($this->successOutput(">> RESOURCES: Dependencies have been updated."));
+        }
 
         return parent::SUCCESS;
     }

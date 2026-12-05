@@ -96,7 +96,7 @@ class NpmInstallCommand extends MenuCommand
 
         $this->kernel->execute($command);
 
-        $output->writeln($this->warningOutput("\n>> RESOURCES: {$project}"));
+        $output->writeln($this->warningOutput(">> RESOURCES: {$project}"));
 
         if ('' != $packages) {
             $join = $this->arr->of(explode(' ', $packages))->join(', ');

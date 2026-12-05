@@ -89,7 +89,7 @@ class NpmUninstallCommand extends MenuCommand
 
         $this->kernel->execute($command);
 
-        $output->writeln($this->warningOutput("\n>> RESOURCES: {$project}"));
+        $output->writeln($this->warningOutput(">> RESOURCES: {$project}"));
 
         $output->writeln($this->successOutput(
             ">> RESOURCES: Dependencies have been uninstalled ({$this->arr->of(explode(' ', $packages))->join(', ')})"
