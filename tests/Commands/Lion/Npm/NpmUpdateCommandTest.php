@@ -76,7 +76,27 @@ class NpmUpdateCommandTest extends Test
     {
         $this->assertSame(Command::SUCCESS, $this->commandTesterNpmIn->execute(['project' => self::PROJECT_NAME]));
         $this->assertStringContainsString(self::OUTPUT_MESSAGE_INIT_PROJECT, $this->commandTesterNpmIn->getDisplay());
+
         $this->assertSame(Command::SUCCESS, $this->commandTesterNpmU->execute([]));
         $this->assertStringContainsString(self::OUTPUT_MESSAGE_UPDATE, $this->commandTesterNpmU->getDisplay());
+    }
+
+    #[Testing]
+    public function executeWithPackages(): void
+    {
+        $this->assertSame(Command::SUCCESS, $this->commandTesterNpmIn->execute(['project' => self::PROJECT_NAME]));
+        $this->assertStringContainsString(self::OUTPUT_MESSAGE_INIT_PROJECT, $this->commandTesterNpmIn->getDisplay());
+
+        $this->assertSame(Command::SUCCESS, $this->commandTesterNpmU->execute(['packages' => ['axios']]));
+        $this->assertStringContainsString(self::OUTPUT_MESSAGE_UPDATE, $this->commandTesterNpmU->getDisplay());
+        $this->assertStringContainsString('(axios)', $this->commandTesterNpmU->getDisplay());
+
+        $this->assertSame(Command::SUCCESS, $this->commandTesterNpmU->execute(['packages' => ['dayjs', 'jwt-decode']]));
+        $this->assertStringContainsString(self::OUTPUT_MESSAGE_UPDATE, $this->commandTesterNpmU->getDisplay());
+        $this->assertStringContainsString('(dayjs, jwt-decode)', $this->commandTesterNpmU->getDisplay());
+
+        $this->assertSame(Command::SUCCESS, $this->commandTesterNpmU->execute(['packages' => ['vite lodash']]));
+        $this->assertStringContainsString(self::OUTPUT_MESSAGE_UPDATE, $this->commandTesterNpmU->getDisplay());
+        $this->assertStringContainsString('(vite, lodash)', $this->commandTesterNpmU->getDisplay());
     }
 }
