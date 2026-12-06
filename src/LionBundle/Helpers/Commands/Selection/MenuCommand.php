@@ -112,6 +112,34 @@ class MenuCommand extends Command
     }
 
     /**
+     * Opens a selection menu for any given list of options.
+     *
+     * @param array<int|string, string> $options List of available options.
+     * @param string $questionText Prompt question text.
+     * @param float|int|string $default Default option or index.
+     *
+     * @return string
+     *
+     * @internal
+     */
+    protected function selectOption(array $options, string $questionText, float|int|string $default = 0): string
+    {
+        /** @var QuestionHelper $helper */
+        $helper = $this->getHelper('question');
+
+        $choiceQuestion = new ChoiceQuestion(
+            "{$questionText} {$this->warningOutput("(DEFAULT: '{$default}')")}",
+            $options,
+            $default
+        );
+
+        /** @var string $selected */
+        $selected = $helper->ask($this->input, $this->output, $choiceQuestion);
+
+        return $selected;
+    }
+
+    /**
      * Selection menu to obtain a Vite.JS project.
      *
      * @return string
