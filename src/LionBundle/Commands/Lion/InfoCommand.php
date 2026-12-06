@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Lion\Bundle\Commands\Lion;
 
 use DI\Attribute\Inject;
-use Lion\Bundle\Helpers\Commands\ComposerFactory;
-use Lion\Command\Command;
+use Exception;
+use InvalidArgumentException;
+use Lion\Bundle\Helpers\Commands\Factory\ComposerFactory;
+use Lion\Bundle\Helpers\Commands\Factory\NpmFactory;
+use Lion\Bundle\Helpers\Commands\Selection\MenuCommand;
+use Lion\Bundle\Interface\CommandFactoryInterface;
 use LogicException;
 use stdClass;
 use Symfony\Component\Console\Helper\Table;
@@ -14,18 +18,12 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * Shows the libraries installed in the project in a table
- *
- * @package Lion\Bundle\Commands\Lion
+ * Shows the libraries installed in the project or selected NPM resource project.
  */
-class InfoCommand extends Command
+class InfoCommand extends MenuCommand
 {
-    /**
-     * [Gets the list of installed libraries and dev-libraries]
-     *
-     * @var ComposerFactory $composerFactory
-     */
     private ComposerFactory $composerFactory;
+    private NpmFactory $npmFactory;
 
     #[Inject]
     public function setComposerFactory(ComposerFactory $composerFactory): InfoCommand
@@ -35,11 +33,14 @@ class InfoCommand extends Command
         return $this;
     }
 
-    /**
-     * Configures the current command
-     *
-     * @return void
-     */
+    #[Inject]
+    public function setNpmFactory(NpmFactory $npmFactory): InfoCommand
+    {
+        $this->npmFactory = $npmFactory;
+
+        return $this;
+    }
+
     protected function configure(): void
     {
         $this
@@ -48,41 +49,77 @@ class InfoCommand extends Command
     }
 
     /**
-     * Executes the current command
-     *
-     * This method is not abstract because you can use this class
-     * as a concrete class. In this case, instead of defining the
-     * execute() method, you set the code to execute by passing
-     * a Closure to the setCode() method
-     *
-     * @param InputInterface $input InputInterface is the interface implemented
-     * by all input classes
-     * @param OutputInterface $output OutputInterface is the interface
-     * implemented by all Output classes
-     *
-     * @return int
-     *
-     * @throws LogicException [When this abstract method is not implemented]
+     * @throws Exception
+     * @throws LogicException
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        /** @var string $file */
-        $file = file_get_contents("composer.json");
+        $selectedManager = $this->selectOption(
+            ['composer', 'npm'],
+            'Select dependency manager',
+            'composer'
+        );
+
+        if ('composer' !== $selectedManager && 'npm' !== $selectedManager) {
+            throw new InvalidArgumentException("Invalid dependency manager selected [{$selectedManager}].");
+        }
+
+        /** @var CommandFactoryInterface $factory */
+        $factory = 'npm' === $selectedManager
+            ? $this->npmFactory
+            : $this->composerFactory;
+
+        if ($factory instanceof NpmFactory) {
+            $project = $this->selectedProject();
+            $packagePath = "resources/{$project}/package.json";
+
+            if (!is_file($packagePath)) {
+                $output->writeln($this->warningOutput("\n\t>>  RESOURCES: package.json not found for [{$project}]."));
+
+                return parent::SUCCESS;
+            }
+
+            /** @var string|false $content */
+            $content = file_get_contents($packagePath);
+
+            if (false === $content) {
+                return parent::FAILURE;
+            }
+
+            /** @var stdClass $packageJson */
+            $packageJson = json_decode($content);
+
+            $factory
+                ->setProject($project)
+                ->libraries($packageJson);
+
+            new Table($output)
+                ->setHeaderTitle("<fg=blue> NPM [{$project}] </>")
+                ->setHeaders(['LIBRARY', 'VERSION', 'DESCRIPTION'])
+                ->setFooterTitle("<fg=blue> Showing [{$factory->getCount()}] packages </>")
+                ->setRows($factory->getLibraries())
+                ->render();
+
+            return parent::SUCCESS;
+        }
+
+        /** @var string|false $file */
+        $file = file_get_contents('composer.json');
+
+        if (false === $file) {
+            return parent::FAILURE;
+        }
 
         /** @var stdClass $composerJson */
         $composerJson = json_decode($file);
 
-        $this->composerFactory->libraries($composerJson);
-
-        $libraries = $this->composerFactory->getLibraries();
-
-        $size = $this->composerFactory->getCount();
+        $factory->libraries($composerJson);
 
         new Table($output)
-            ->setHeaderTitle('<fg=green> LIBRARIES </>')
-            ->setHeaders(['LIBRARY', 'VERSION', 'LICENSE', 'DEV', 'DESCRIPTION'])
-            ->setFooterTitle("<fg=green> Showing [{$size}] libraries </>")
-            ->setRows($libraries)
+            ->setHeaderTitle('<fg=blue> LIBRARIES </>')
+            ->setHeaders(['LIBRARY', 'VERSION', 'DESCRIPTION'])
+            ->setFooterTitle("<fg=blue> Showing [{$factory->getCount()}] libraries </>")
+            ->setRows($factory->getLibraries())
             ->render();
 
         return parent::SUCCESS;

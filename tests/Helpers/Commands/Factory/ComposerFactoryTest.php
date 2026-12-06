@@ -6,7 +6,7 @@ namespace Tests\Helpers\Commands;
 
 use DI\DependencyException;
 use DI\NotFoundException;
-use Lion\Bundle\Helpers\Commands\ComposerFactory;
+use Lion\Bundle\Helpers\Commands\Factory\ComposerFactory;
 use Lion\Dependency\Injection\Container;
 use Lion\Files\Store;
 use Lion\Helpers\Arr;
