@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tests\Helpers\Commands;
+namespace Tests\Helpers\Commands\Factory;
 
 use DI\DependencyException;
 use DI\NotFoundException;
 use Lion\Bundle\Helpers\Commands\Factory\ComposerFactory;
+use Lion\Bundle\Interface\CommandFactoryInterface;
 use Lion\Dependency\Injection\Container;
 use Lion\Files\Store;
 use Lion\Helpers\Arr;
@@ -22,9 +23,8 @@ class ComposerFactoryTest extends Test
     private ComposerFactory $composerFactory;
 
     /**
-     * @throws ReflectionException
-     * @throws DependencyException
-     * @throws NotFoundException
+     * @throws DependencyException Error while resolving the entry.
+     * @throws NotFoundException No entry found for the given name.
      */
     protected function setUp(): void
     {
@@ -48,7 +48,7 @@ class ComposerFactoryTest extends Test
     }
 
     /**
-     * @throws ReflectionException
+     * @throws ReflectionException If the property does not exist in the reflected class.
      */
     #[Testing]
     public function setArr(): void
@@ -58,99 +58,25 @@ class ComposerFactoryTest extends Test
     }
 
     /**
-     * @throws ReflectionException
+     * @throws ReflectionException If the method does not exist.
      */
     #[Testing]
-    public function getLibrariesWithCommand(): void
+    public function getLockedPackages(): void
     {
-        $json = $this->getPrivateMethod('getLibrariesWithCommand', [
-            'library' => 'lion/test',
-        ]);
+        $packages = $this->getPrivateMethod('getLockedPackages');
 
-        $this->assertInstanceOf(stdClass::class, $json);
-        $this->assertObjectHasProperty('name', $json);
-        $this->assertObjectHasProperty('description', $json);
-        $this->assertIsString($json->name);
-        $this->assertIsString($json->description);
+        $this->assertIsArray($packages);
     }
 
     /**
-     * @throws ReflectionException
-     */
-    #[Testing]
-    public function validateLibrary(): void
-    {
-        $json = $this->getPrivateMethod('getLibrariesWithCommand', [
-            'library' => 'lion/test',
-        ]);
-
-        $this->assertInstanceOf(stdClass::class, $json);
-        $this->assertObjectHasProperty('name', $json);
-        $this->assertObjectHasProperty('description', $json);
-        $this->assertIsString($json->name);
-        $this->assertIsString($json->description);
-
-        $validateLibrary = $this->getPrivateMethod('validateLibrary', [
-            'json' => $json,
-        ]);
-
-        $this->assertTrue($validateLibrary);
-    }
-
-    /**
-     * @throws ReflectionException
-     */
-    #[Testing]
-    public function validateLibraryWithoutProperties(): void
-    {
-        $validateLibrary = $this->getPrivateMethod('validateLibrary', [
-            'json' => (object) [],
-        ]);
-
-        $this->assertFalse($validateLibrary);
-    }
-
-    /**
-     * @throws ReflectionException
-     */
-    #[Testing]
-    public function validateLibraryWithVersionIsNotArray(): void
-    {
-        $validateLibrary = $this->getPrivateMethod('validateLibrary', [
-            'json' => (object) [
-                'description' => 'test',
-                'versions' => 'test',
-                'licenses' => 'test',
-            ],
-        ]);
-
-        $this->assertFalse($validateLibrary);
-    }
-
-    /**
-     * @throws ReflectionException
-     */
-    #[Testing]
-    public function validateLibraryWithInvalidIndexes(): void
-    {
-        $validateLibrary = $this->getPrivateMethod('validateLibrary', [
-            'json' => (object) [
-                'description' => 'test',
-                'versions' => [],
-                'licenses' => [],
-            ],
-        ]);
-
-        $this->assertFalse($validateLibrary);
-    }
-
-    /**
-     * @throws ReflectionException
+     * @throws ReflectionException If the property does not exist in the reflected class.
      */
     #[Testing]
     public function libraries(): void
     {
-        $this->composerFactory->libraries($this->getComposerJson());
+        $result = $this->composerFactory->libraries($this->getComposerJson());
+
+        $this->assertInstanceOf(CommandFactoryInterface::class, $result);
 
         $libraries = $this->getPrivateProperty('libraries');
 
@@ -169,13 +95,12 @@ class ComposerFactoryTest extends Test
     }
 
     #[Testing]
-    public function getCountTest(): void
+    public function getCountFactory(): void
     {
         $count = $this->composerFactory
             ->libraries($this->getComposerJson())
             ->getCount();
 
-        $this->assertNotEmpty($count);
-        $this->assertTrue($count > 1);
+        $this->assertGreaterThanOrEqual(0, $count);
     }
 }

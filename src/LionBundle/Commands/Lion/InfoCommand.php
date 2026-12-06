@@ -22,7 +22,28 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class InfoCommand extends MenuCommand
 {
+    /**
+     * Indicates that the information is provided via Composer.
+     */
+    private const string INFO_COMPOSER = 'composer';
+
+    /**
+     * Indicates that the information is provided via NPM.
+     */
+    private const string INFO_NPM = 'npm';
+
+    /**
+     * Gets the list of installed Composer libraries and dev-libraries.
+     *
+     * @var ComposerFactory $composerFactory
+     */
     private ComposerFactory $composerFactory;
+
+    /**
+     * Gets the list of installed NPM libraries and dev-libraries for a project.
+     *
+     * @var NpmFactory $npmFactory
+     */
     private NpmFactory $npmFactory;
 
     #[Inject]
@@ -45,7 +66,7 @@ class InfoCommand extends MenuCommand
     {
         $this
             ->setName('info')
-            ->setDescription('Command to display basic project information and libraries');
+            ->setDescription('Command to display basic project information and libraries.');
     }
 
     /**
@@ -55,22 +76,27 @@ class InfoCommand extends MenuCommand
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $selectedManager = $this->selectOption(
-            ['composer', 'npm'],
+            [self::INFO_COMPOSER, self::INFO_NPM],
             'Select dependency manager',
-            'composer'
+            self::INFO_COMPOSER
         );
 
-        if ('composer' !== $selectedManager && 'npm' !== $selectedManager) {
+        if (self::INFO_COMPOSER !== $selectedManager && self::INFO_NPM !== $selectedManager) {
             throw new InvalidArgumentException("Invalid dependency manager selected [{$selectedManager}].");
         }
 
-        /** @var CommandFactoryInterface $factory */
-        $factory = 'npm' === $selectedManager
+        /**
+         * @var CommandFactoryInterface $factory
+         *
+         * @phpstan-ignore-next-line
+         */
+        $factory = self::INFO_NPM === $selectedManager
             ? $this->npmFactory
             : $this->composerFactory;
 
         if ($factory instanceof NpmFactory) {
             $project = $this->selectedProject();
+
             $packagePath = "resources/{$project}/package.json";
 
             if (!is_file($packagePath)) {
