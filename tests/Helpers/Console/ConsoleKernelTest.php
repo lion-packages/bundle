@@ -27,9 +27,9 @@ class ConsoleKernelTest extends Test
 
         mkdir($this->tempBasePath . '/app/Console/Commands', 0777, true);
 
-        $kernel = new ConsoleKernel($this->tempBasePath, self::APP_NAME);
+        $consoleKernel = new ConsoleKernel($this->tempBasePath, self::APP_NAME);
 
-        $this->initReflection($kernel);
+        $this->initReflection($consoleKernel);
     }
 
     protected function tearDown(): void
@@ -57,11 +57,16 @@ class ConsoleKernelTest extends Test
     public function forCli(): void
     {
         $kernel = ConsoleKernel::forCli($this->tempBasePath, self::APP_NAME);
+
         $this->initReflection($kernel);
+
+        /** @var string $bundleRoot */
+        $bundleRoot = $this->getPrivateMethod('resolveBundleRoot');
 
         $this->assertSame($this->tempBasePath, $this->getPrivateProperty('basePath'));
         $this->assertSame(self::APP_NAME, $this->getPrivateProperty('name'));
         $this->assertSame([
+            $bundleRoot . '/src/LionBundle/Commands/Lion',
             $this->tempBasePath . '/src/LionBundle/Commands/Lion',
             $this->tempBasePath . '/app/Console/Commands',
         ], $this->getPrivateProperty('commandDirectories'));
@@ -78,22 +83,29 @@ class ConsoleKernelTest extends Test
 
         $this->initReflection($kernel);
 
+        /** @var string $bundleRoot */
+        $bundleRoot = $this->getPrivateMethod('resolveBundleRoot');
+
         $this->assertSame($this->tempBasePath, $this->getPrivateProperty('basePath'));
         $this->assertSame(self::APP_NAME, $this->getPrivateProperty('name'));
         $this->assertSame([
+            $bundleRoot . '/src/LionBundle/Commands/Npm',
             $this->tempBasePath . '/src/LionBundle/Commands/Npm',
         ], $this->getPrivateProperty('commandDirectories'));
     }
 
     /**
-     * @throws ReflectionException
+     * @throws ReflectionException If the method does not exist.
      */
     #[Testing]
     public function defaultCommandDirectories(): void
     {
         $directories = $this->getPrivateMethod('defaultCommandDirectories');
 
+        $bundleRoot = $this->getPrivateMethod('resolveBundleRoot');
+
         $this->assertSame([
+            $bundleRoot . '/src/LionBundle/Commands/Lion',
             $this->tempBasePath . '/src/LionBundle/Commands/Lion',
             $this->tempBasePath . '/app/Console/Commands',
         ], $directories);
@@ -103,9 +115,23 @@ class ConsoleKernelTest extends Test
      * @throws ReflectionException If the method does not exist.
      */
     #[Testing]
+    public function resolveBundleRoot(): void
+    {
+        $resolvedPath = $this->getPrivateMethod('resolveBundleRoot');
+
+        $this->assertIsString($resolvedPath);
+        $this->assertNotSame('', $resolvedPath);
+        $this->assertDirectoryExists($resolvedPath);
+    }
+
+    /**
+     * @throws ReflectionException If the method does not exist.
+     */
+    #[Testing]
     public function loadEnv(): void
     {
         $envFile = $this->tempBasePath . '/.env';
+
         file_put_contents($envFile, "KERNEL_TEST_VAR=loaded_from_kernel\n");
 
         $this->getPrivateMethod('loadEnv');
