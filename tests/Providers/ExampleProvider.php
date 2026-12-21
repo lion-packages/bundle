@@ -10,6 +10,9 @@ use Lion\Request\Http;
 use Lion\Route\Attributes\Rules;
 use stdClass;
 
+/**
+ * @internal
+ */
 class ExampleProvider
 {
     public function myMethod(): void
