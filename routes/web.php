@@ -81,7 +81,8 @@ Route::init();
 Route::addMiddleware(Routes::getMiddleware());
 // -----------------------------------------------------------------------------
 Route::get('/', function (): stdClass {
-    $data = [
+    /** @phpstan-ignore-next-line */
+    $taskQueue = new TaskQueue([
         'scheme' => env('REDIS_SCHEME'),
         'host' => env('REDIS_HOST'),
         'port' => env('REDIS_PORT'),
@@ -89,10 +90,7 @@ Route::get('/', function (): stdClass {
         'parameters' => [
             'password' => env('REDIS_PASSWORD'),
         ],
-    ];
-
-    /** @phpstan-ignore-next-line */
-    $taskQueue = new TaskQueue($data);
+    ]);
 
     $taskQueue
         ->push(

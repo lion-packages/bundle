@@ -8,13 +8,10 @@ use DI\DependencyException;
 use DI\NotFoundException;
 use Lion\Command\Command;
 use Lion\Dependency\Injection\Container;
-use Lion\Files\Store;
 use Symfony\Component\Console\Application;
 
 /**
  * Initialize the command application to execute its functions.
- *
- * @codeCoverageIgnore
  */
 class CommandHandler
 {
@@ -33,13 +30,6 @@ class CommandHandler
     private Container $container;
 
     /**
-     * Manipulate system files.
-     *
-     * @var Store $store
-     */
-    private Store $store;
-
-    /**
      * Class constructor.
      *
      * @param string $name Application name.
@@ -51,8 +41,16 @@ class CommandHandler
         $this->application->setName($name);
 
         $this->container = new Container();
+    }
 
-        $this->store = new Store();
+    /**
+     * Get the app.
+     *
+     * @return Application
+     */
+    public function getApplication(): Application
+    {
+        return $this->application;
     }
 
     /**
@@ -66,64 +64,28 @@ class CommandHandler
     }
 
     /**
-     * Gets the list of routes with all available commands.
+     * Register command classes resolved through the DI container.
      *
-     * @param string $pathCommands Defined route.
-     * @param string $namespace Namespace for Command classes.
-     * @param non-empty-string $pathSplit Route separated.
-     *
-     * @return array<int, Command>
-     *
-     * @throws DependencyException Error while resolving the entry.
-     * @throws NotFoundException No entry found for the given name.
-     */
-    private function getCommands(string $pathCommands, string $namespace, string $pathSplit): array
-    {
-        /** @var array<int, Command> $commands */
-        $commands = [];
-
-        foreach ($this->store->getFiles($pathCommands) as $file) {
-            if (isSuccess($this->store->validate([$file], ['php']))) {
-                $class = $this->store->getNamespaceFromFile($file, $namespace, $pathSplit);
-
-                /** @var Command $command */
-                $command = $this->container->resolve($class);
-
-                $commands[] = $command;
-            }
-        }
-
-        return $commands;
-    }
-
-    /**
-     * Record commands for a defined route.
-     *
-     * @param string $pathCommands Defined route.
-     * @param string $namespace Namespace for Command classes.
-     * @param non-empty-string $pathSplit Route separated.
+     * @param array<int, class-string<Command>> $commandClasses Command class names.
      *
      * @return CommandHandler
      *
      * @throws DependencyException Error while resolving the entry.
      * @throws NotFoundException No entry found for the given name.
      */
-    public function registerCommands(string $pathCommands, string $namespace, string $pathSplit): CommandHandler
+    public function registerCommandClasses(array $commandClasses): CommandHandler
     {
-        $commands = $this->getCommands($pathCommands, $namespace, $pathSplit);
+        $commands = [];
+
+        foreach ($commandClasses as $class) {
+            /** @var Command $command */
+            $command = $this->container->resolve($class);
+
+            $commands[] = $command;
+        }
 
         $this->addCommands($commands);
 
         return $this;
-    }
-
-    /**
-     * Get the app.
-     *
-     * @return Application
-     */
-    public function getApplication(): Application
-    {
-        return $this->application;
     }
 }
