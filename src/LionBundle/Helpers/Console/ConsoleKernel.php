@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lion\Bundle\Helpers\Console;
 
+use Composer\InstalledVersions;
 use DI\DependencyException;
 use DI\NotFoundException;
 use Dotenv\Dotenv;
@@ -44,7 +45,10 @@ final readonly class ConsoleKernel
      */
     public static function forCli(string $basePath, string $name = 'Lion-Bundle'): self
     {
+        $bundleRoot = self::resolveBundleRoot();
+
         return new self($basePath, $name, [
+            $bundleRoot . '/src/LionBundle/Commands/Lion',
             $basePath . '/src/LionBundle/Commands/Lion',
             $basePath . '/app/Console/Commands',
         ]);
@@ -60,7 +64,10 @@ final readonly class ConsoleKernel
      */
     public static function forNpm(string $basePath, string $name = 'Lion-Bundle'): self
     {
+        $bundleRoot = self::resolveBundleRoot();
+
         return new self($basePath, $name, [
+            $bundleRoot . '/src/LionBundle/Commands/Npm',
             $basePath . '/src/LionBundle/Commands/Npm',
         ]);
     }
@@ -108,10 +115,29 @@ final readonly class ConsoleKernel
      */
     protected function defaultCommandDirectories(): array
     {
+        $bundleRoot = self::resolveBundleRoot();
+
         return [
+            $bundleRoot . '/src/LionBundle/Commands/Lion',
             $this->basePath . '/src/LionBundle/Commands/Lion',
             $this->basePath . '/app/Console/Commands',
         ];
+    }
+
+    /**
+     * Resolve the root directory of the lion/bundle package.
+     */
+    private static function resolveBundleRoot(): string
+    {
+        if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled('lion/bundle')) {
+            $path = InstalledVersions::getInstallPath('lion/bundle');
+
+            if ($path !== null && is_dir($path)) {
+                return rtrim($path, '/');
+            }
+        }
+
+        return dirname(__DIR__, 4);
     }
 
     /**
@@ -137,10 +163,9 @@ final readonly class ConsoleKernel
             return;
         }
 
-        /** @var array<string, mixed> $config */
         $config = require_once($configPath);
 
-        if ($config !== []) {
+        if (is_array($config) && $config !== []) {
             /** @phpstan-ignore-next-line */
             Driver::run($config);
         }
