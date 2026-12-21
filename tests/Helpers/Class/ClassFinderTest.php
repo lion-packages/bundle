@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Helpers\Class;
+namespace Tests\Helpers\Class;
 
 use Lion\Bundle\Helpers\Class\ClassFinder;
 use Lion\Command\Command;
