@@ -5,7 +5,6 @@ define('LION_START', microtime(true));
 const IS_INDEX = true;
 
 use Lion\Bundle\Helpers\Kernel\ApiKernel;
-use Lion\Exceptions\Serialize;
 
 /**
  * -----------------------------------------------------------------------------
