@@ -100,7 +100,7 @@ jobs:
           restore-keys: php-vendor-${{ runner.os }}-${{ github.run_id }}
 
       - name: PHPLint (Src/Tests)
-        run: php -d memory_limit=-1 vendor/bin/phplint
+        run: php -d memory_limit=-1 vendor/bin/phplint lint
 
       - name: PHPStan (Src)
         run: php -d memory_limit=-1 vendor/bin/phpstan analyse --level 10 src
