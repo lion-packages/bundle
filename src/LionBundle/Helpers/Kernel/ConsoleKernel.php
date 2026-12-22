@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Lion\Bundle\Helpers\Console;
+namespace Lion\Bundle\Helpers\Kernel;
 
 use Composer\InstalledVersions;
 use DI\DependencyException;
@@ -10,7 +10,6 @@ use DI\NotFoundException;
 use Exception;
 use Lion\Bundle\Commands\CommandHandler;
 use Lion\Bundle\Helpers\Class\ClassRegistry;
-use Lion\Bundle\Helpers\Kernel\BootKernel;
 use Lion\Command\Command;
 
 /**
@@ -24,14 +23,15 @@ final class ConsoleKernel extends BootKernel
      *
      * @param string $basePath Application root path.
      * @param string $name Console application name.
-     * @param array<int, string> $commandDirectories Directories to scan for commands.
+     * @param array<int, string> $commandDirectories Directories to scan for
+     * commands.
      */
     public function __construct(
-        private string $basePath,
+        protected string $basePath,
         private string $name = 'Lion-Bundle',
-        private array $commandDirectories = [],
+        private readonly array $commandDirectories = [],
     ) {
-        parent::__construct($this->basePath);
+        parent::__construct(trim($this->basePath));
     }
 
     /**
@@ -74,7 +74,7 @@ final class ConsoleKernel extends BootKernel
     /**
      * Bootstrap and execute the console application.
      *
-     * @return int
+     * @return void
      *
      * @throws DependencyException Error while resolving a dependency.
      * @throws Exception When running fails.
@@ -82,8 +82,10 @@ final class ConsoleKernel extends BootKernel
      *
      * @codeCoverageIgnore
      */
-    public function handle(): int
+    public function handle(): void
     {
+        $this->boot();
+
         $directories = $this->commandDirectories !== []
             ? $this->commandDirectories
             : $this->defaultCommandDirectories();
@@ -98,7 +100,7 @@ final class ConsoleKernel extends BootKernel
         $handler = new CommandHandler($this->name)
             ->registerCommandClasses($commands);
 
-        return $handler
+        $handler
             ->getApplication()
             ->run();
     }
@@ -121,6 +123,8 @@ final class ConsoleKernel extends BootKernel
 
     /**
      * Resolve the root directory of the lion/bundle package.
+     *
+     * @return string
      */
     private static function resolveBundleRoot(): string
     {

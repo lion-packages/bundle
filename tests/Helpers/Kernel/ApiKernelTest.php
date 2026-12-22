@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Helpers\Kernel;
+namespace Tests\Helpers\Kernel;
 
 use Lion\Bundle\Helpers\Kernel\ApiKernel;
 use Lion\Test\Test;

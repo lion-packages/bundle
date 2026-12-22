@@ -1,12 +1,29 @@
 <?php
 
-declare(strict_types=1);
+define('LION_START', microtime(true));
 
-header('Content-Type: application/json');
+const IS_INDEX = true;
+
+use Lion\Bundle\Helpers\Kernel\ApiKernel;
+use Lion\Exceptions\Serialize;
+
+/**
+ * -----------------------------------------------------------------------------
+ * Register The Auto Loader
+ * -----------------------------------------------------------------------------
+ * Composer provides a convenient, automatically generated class loader for
+ * this application
+ * -----------------------------------------------------------------------------
+ */
 
 require_once(__DIR__ . '/../vendor/autoload.php');
 
-new Lion\Exceptions\Serialize()->exceptionHandler();
-
-include_once(__DIR__ . '/../routes/middleware.php');
-include_once(__DIR__ . '/../routes/web.php');
+/**
+ * -----------------------------------------------------------------------------
+ * API kernel entry point.
+ * -----------------------------------------------------------------------------
+ * Delegates environment loading, database initialization, command discovery,
+ * and execution to ConsoleKernel, propagating its exit code to the system.
+ * -----------------------------------------------------------------------------
+ */
+ApiKernel::forApi(__DIR__ . '/../')->handle();
