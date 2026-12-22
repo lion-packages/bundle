@@ -175,4 +175,28 @@ class ConsoleKernelTest extends Test
 
         $this->expectNotToPerformAssertions();
     }
+
+    /**
+     * @throws ReflectionException If the method does not exist.
+     */
+    #[Testing]
+    public function bootEmailWithoutConfigFile(): void
+    {
+        $this->getPrivateMethod('bootEmail');
+
+        $this->expectNotToPerformAssertions();
+    }
+
+    /**
+     * @throws ReflectionException If the method does not exist.
+     */
+    #[Testing]
+    public function bootEmailWithEmptyConfig(): void
+    {
+        file_put_contents($this->tempBasePath . '/config/email.php', "<?php\n\nreturn [];\n");
+
+        $this->getPrivateMethod('bootEmail');
+
+        $this->expectNotToPerformAssertions();
+    }
 }

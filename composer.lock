@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cffbb5ff374ca83ed4d10c66308c0770",
+    "content-hash": "0818c9dc0f499919117d7acddcda9e8b",
     "packages": [
         {
             "name": "carbonphp/carbon-doctrine-types",
@@ -4454,6 +4454,59 @@
                 "source": "https://github.com/Jean85/pretty-package-versions/tree/2.1.1"
             },
             "time": "2025-03-19T14:43:43+00:00"
+        },
+        {
+            "name": "lion/mailer",
+            "version": "v8.0.7",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lion-packages/mailer.git",
+                "reference": "ad5443293fbb50801558c8b8273a7e7e9d91c858"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lion-packages/mailer/zipball/ad5443293fbb50801558c8b8273a7e7e9d91c858",
+                "reference": "ad5443293fbb50801558c8b8273a7e7e9d91c858",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.5"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35.0",
+                "lion/test": "^4.0",
+                "overtrue/phplint": "^9.5",
+                "phpmailer/phpmailer": "^7.0",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^13.0",
+                "squizlabs/php_codesniffer": "^4.0",
+                "symfony/mailer": "^8.0",
+                "symfony/mime": "^8.0",
+                "vlucas/phpdotenv": "^5.6"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Lion\\Mailer\\": "src/LionMailer/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Library created to facilitate sending email based on different services",
+            "homepage": "https://dev.lion-packages.com",
+            "keywords": [
+                "lion",
+                "lion-mailer",
+                "mailer"
+            ],
+            "support": {
+                "issues": "https://github.com/lion-packages/mailer/issues",
+                "source": "https://github.com/lion-packages/mailer"
+            },
+            "time": "2026-12-02T15:30:13+00:00",
+            "published-time": "2026-12-02T15:30:39+00:00"
         },
         {
             "name": "lion/test",
