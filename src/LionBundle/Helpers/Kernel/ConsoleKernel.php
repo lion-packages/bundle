@@ -2,39 +2,36 @@
 
 declare(strict_types=1);
 
-namespace Lion\Bundle\Helpers\Console;
+namespace Lion\Bundle\Helpers\Kernel;
 
 use Composer\InstalledVersions;
 use DI\DependencyException;
 use DI\NotFoundException;
-use Dotenv\Dotenv;
 use Exception;
 use Lion\Bundle\Commands\CommandHandler;
 use Lion\Bundle\Helpers\Class\ClassRegistry;
 use Lion\Command\Command;
-use Lion\Database\Driver;
-use Lion\Files\Store;
-use Lion\Mailer\Exceptions\MailerAccountConfigException;
-use Lion\Mailer\Mailer;
 
 /**
  * Console kernel responsible for bootstrapping environment, database,
  * command discovery, and execution.
  */
-final readonly class ConsoleKernel
+final class ConsoleKernel extends BootKernel
 {
     /**
      * ConsoleKernel constructor.
      *
      * @param string $basePath Application root path.
      * @param string $name Console application name.
-     * @param array<int, string> $commandDirectories Directories to scan for commands.
+     * @param array<int, string> $commandDirectories Directories to scan for
+     * commands.
      */
     public function __construct(
-        private string $basePath,
+        protected string $basePath,
         private string $name = 'Lion-Bundle',
-        private array $commandDirectories = [],
+        private readonly array $commandDirectories = [],
     ) {
+        parent::__construct(trim($this->basePath));
     }
 
     /**
@@ -77,7 +74,7 @@ final readonly class ConsoleKernel
     /**
      * Bootstrap and execute the console application.
      *
-     * @return int
+     * @return void
      *
      * @throws DependencyException Error while resolving a dependency.
      * @throws Exception When running fails.
@@ -85,13 +82,9 @@ final readonly class ConsoleKernel
      *
      * @codeCoverageIgnore
      */
-    public function handle(): int
+    public function handle(): void
     {
-        $this->loadEnv();
-
-        $this->bootDatabase();
-
-        $this->bootEmail();
+        $this->boot();
 
         $directories = $this->commandDirectories !== []
             ? $this->commandDirectories
@@ -107,7 +100,7 @@ final readonly class ConsoleKernel
         $handler = new CommandHandler($this->name)
             ->registerCommandClasses($commands);
 
-        return $handler
+        $handler
             ->getApplication()
             ->run();
     }
@@ -130,6 +123,8 @@ final readonly class ConsoleKernel
 
     /**
      * Resolve the root directory of the lion/bundle package.
+     *
+     * @return string
      */
     private static function resolveBundleRoot(): string
     {
@@ -142,61 +137,5 @@ final readonly class ConsoleKernel
         }
 
         return dirname(__DIR__, 4);
-    }
-
-    /**
-     * Load environment variables from .env if present.
-     */
-    private function loadEnv(): void
-    {
-        $store = new Store();
-
-        if (isSuccess($store->exist($this->basePath . '/.env'))) {
-            Dotenv::createImmutable($this->basePath)->load();
-        }
-    }
-
-    /**
-     * Initialize database connections from config/database.php.
-     */
-    private function bootDatabase(): void
-    {
-        if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled('lion/database')) {
-            $configPath = $this->basePath . '/config/database.php';
-
-            if (!is_file($configPath)) {
-                return;
-            }
-
-            $config = require_once($configPath);
-
-            if (is_array($config) && $config !== []) {
-                /** @phpstan-ignore-next-line */
-                Driver::run($config);
-            }
-        }
-    }
-
-    /**
-     * Initialize the email accounts from email.php.
-     *
-     * @throws MailerAccountConfigException
-     */
-    private function bootEmail(): void
-    {
-        if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled('lion/mailer')) {
-            $configPath = $this->basePath . '/config/email.php';
-
-            if (!is_file($configPath)) {
-                return;
-            }
-
-            $config = require_once($configPath);
-
-            if (is_array($config) && $config !== []) {
-                /** @phpstan-ignore-next-line */
-                Mailer::initialize($config);
-            }
-        }
     }
 }
