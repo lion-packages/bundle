@@ -7,21 +7,17 @@ namespace Lion\Bundle\Helpers\Console;
 use Composer\InstalledVersions;
 use DI\DependencyException;
 use DI\NotFoundException;
-use Dotenv\Dotenv;
 use Exception;
 use Lion\Bundle\Commands\CommandHandler;
 use Lion\Bundle\Helpers\Class\ClassRegistry;
+use Lion\Bundle\Helpers\Kernel\BootKernel;
 use Lion\Command\Command;
-use Lion\Database\Driver;
-use Lion\Files\Store;
-use Lion\Mailer\Exceptions\MailerAccountConfigException;
-use Lion\Mailer\Mailer;
 
 /**
  * Console kernel responsible for bootstrapping environment, database,
  * command discovery, and execution.
  */
-final readonly class ConsoleKernel
+final class ConsoleKernel extends BootKernel
 {
     /**
      * ConsoleKernel constructor.
@@ -35,6 +31,7 @@ final readonly class ConsoleKernel
         private string $name = 'Lion-Bundle',
         private array $commandDirectories = [],
     ) {
+        parent::__construct($this->basePath);
     }
 
     /**
@@ -87,12 +84,6 @@ final readonly class ConsoleKernel
      */
     public function handle(): int
     {
-        $this->loadEnv();
-
-        $this->bootDatabase();
-
-        $this->bootEmail();
-
         $directories = $this->commandDirectories !== []
             ? $this->commandDirectories
             : $this->defaultCommandDirectories();
@@ -142,61 +133,5 @@ final readonly class ConsoleKernel
         }
 
         return dirname(__DIR__, 4);
-    }
-
-    /**
-     * Load environment variables from .env if present.
-     */
-    private function loadEnv(): void
-    {
-        $store = new Store();
-
-        if (isSuccess($store->exist($this->basePath . '/.env'))) {
-            Dotenv::createImmutable($this->basePath)->load();
-        }
-    }
-
-    /**
-     * Initialize database connections from config/database.php.
-     */
-    private function bootDatabase(): void
-    {
-        if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled('lion/database')) {
-            $configPath = $this->basePath . '/config/database.php';
-
-            if (!is_file($configPath)) {
-                return;
-            }
-
-            $config = require_once($configPath);
-
-            if (is_array($config) && $config !== []) {
-                /** @phpstan-ignore-next-line */
-                Driver::run($config);
-            }
-        }
-    }
-
-    /**
-     * Initialize the email accounts from email.php.
-     *
-     * @throws MailerAccountConfigException
-     */
-    private function bootEmail(): void
-    {
-        if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled('lion/mailer')) {
-            $configPath = $this->basePath . '/config/email.php';
-
-            if (!is_file($configPath)) {
-                return;
-            }
-
-            $config = require_once($configPath);
-
-            if (is_array($config) && $config !== []) {
-                /** @phpstan-ignore-next-line */
-                Mailer::initialize($config);
-            }
-        }
     }
 }
