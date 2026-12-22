@@ -14,6 +14,8 @@ use Lion\Bundle\Helpers\Class\ClassRegistry;
 use Lion\Command\Command;
 use Lion\Database\Driver;
 use Lion\Files\Store;
+use Lion\Mailer\Exceptions\MailerAccountConfigException;
+use Lion\Mailer\Mailer;
 
 /**
  * Console kernel responsible for bootstrapping environment, database,
@@ -89,6 +91,8 @@ final readonly class ConsoleKernel
 
         $this->bootDatabase();
 
+        $this->bootEmail();
+
         $directories = $this->commandDirectories !== []
             ? $this->commandDirectories
             : $this->defaultCommandDirectories();
@@ -157,17 +161,42 @@ final readonly class ConsoleKernel
      */
     private function bootDatabase(): void
     {
-        $configPath = $this->basePath . '/config/database.php';
+        if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled('lion/database')) {
+            $configPath = $this->basePath . '/config/database.php';
 
-        if (!is_file($configPath)) {
-            return;
+            if (!is_file($configPath)) {
+                return;
+            }
+
+            $config = require_once($configPath);
+
+            if (is_array($config) && $config !== []) {
+                /** @phpstan-ignore-next-line */
+                Driver::run($config);
+            }
         }
+    }
 
-        $config = require_once($configPath);
+    /**
+     * Initialize the email accounts from email.php.
+     *
+     * @throws MailerAccountConfigException
+     */
+    private function bootEmail(): void
+    {
+        if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled('lion/mailer')) {
+            $configPath = $this->basePath . '/config/email.php';
 
-        if (is_array($config) && $config !== []) {
-            /** @phpstan-ignore-next-line */
-            Driver::run($config);
+            if (!is_file($configPath)) {
+                return;
+            }
+
+            $config = require_once($configPath);
+
+            if (is_array($config) && $config !== []) {
+                /** @phpstan-ignore-next-line */
+                Mailer::initialize($config);
+            }
         }
     }
 }
