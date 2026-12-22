@@ -9,6 +9,7 @@ use DI\DependencyException;
 use DI\NotFoundException;
 use Dotenv\Dotenv;
 use Lion\Bundle\Helpers\Class\ClassRegistry;
+use Lion\Bundle\Middleware\RouteListMiddleware;
 use Lion\Database\Driver;
 use Lion\Exceptions\Serialize;
 use Lion\Files\Store;
@@ -261,6 +262,8 @@ abstract class BootKernel
         }
 
         require($configPath);
+
+        Route::get('route-list', fn () => Route::getFullRoutes(), [RouteListMiddleware::NAME]);
 
         Route::dispatch();
     }

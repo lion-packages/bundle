@@ -71,5 +71,3 @@ Route::get('exception', function (): void {
 //         return null;
 //     });
 // });
-
-Route::get('route-list', fn () => Route::getFullRoutes(), [RouteListMiddleware::NAME]);
