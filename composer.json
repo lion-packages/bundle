@@ -30,10 +30,7 @@
             "Database\\Factory\\": "database/Factory/",
             "Database\\Seeds\\": "database/Seeds/",
             "Database\\Migrations\\": "database/Migrations/"
-        },
-        "files": [
-            "routes/middleware.php"
-        ]
+        }
     },
     "require": {
         "php": ">=8.5",

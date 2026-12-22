@@ -8,13 +8,16 @@ use Composer\InstalledVersions;
 use DI\DependencyException;
 use DI\NotFoundException;
 use Dotenv\Dotenv;
+use Lion\Bundle\Helpers\Class\ClassRegistry;
 use Lion\Database\Driver;
 use Lion\Exceptions\Serialize;
 use Lion\Files\Store;
 use Lion\Mailer\Exceptions\MailerAccountConfigException;
 use Lion\Mailer\Mailer;
 use Lion\Request\Http;
+use Lion\Route\Interface\MiddlewareInterface;
 use Lion\Route\Route;
+use RuntimeException;
 
 /**
  * Base kernel responsible for bootstrapping environment variables, database
@@ -26,13 +29,68 @@ use Lion\Route\Route;
 abstract class BootKernel
 {
     /**
-     * ConsoleKernel constructor.
+     * BootKernel constructor.
      *
      * @param string $basePath Application root path.
      */
     public function __construct(
         protected string $basePath,
     ) {
+    }
+
+    /**
+     * Discover and validate middleware classes from bundle and application directories.
+     *
+     * @return array<string, class-string<MiddlewareInterface>>
+     */
+    public function resolveMiddleware(): array
+    {
+        $directories = $this->resolveMiddlewareDirectories();
+
+        if ($directories === []) {
+            return [];
+        }
+
+        $registry = new ClassRegistry();
+        $registry->addDirectories($directories);
+
+        /** @var array<int, class-string<MiddlewareInterface>> $classes */
+        $classes = $registry->resolve(MiddlewareInterface::class);
+
+        $middleware = [];
+
+        foreach ($classes as $class) {
+            $constant = $class . '::NAME';
+
+            if (!defined($constant)) {
+                throw new RuntimeException(
+                    sprintf('Middleware [%s] must define the NAME constant.', $class)
+                );
+            }
+
+            $name = constant($constant);
+
+            if (!is_string($name) || $name === '') {
+                throw new RuntimeException(
+                    sprintf('Middleware [%s]::NAME must be a non-empty string.', $class)
+                );
+            }
+
+            if (isset($middleware[$name]) && $middleware[$name] !== $class) {
+                throw new RuntimeException(
+                    sprintf(
+                        'Duplicate middleware NAME [%s] between [%s] and [%s].',
+                        $name,
+                        $middleware[$name],
+                        $class
+                    )
+                );
+            }
+
+            $middleware[$name] = $class;
+        }
+
+        return $middleware;
     }
 
     /**
@@ -84,7 +142,7 @@ abstract class BootKernel
     private function bootDatabase(): void
     {
         if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled('lion/database')) {
-            $configPath = $this->basePath . '/config/database.php';
+            $configPath = rtrim($this->basePath, '/') . '/config/database.php';
 
             if (!is_file($configPath)) {
                 return;
@@ -109,7 +167,7 @@ abstract class BootKernel
     private function bootEmail(): void
     {
         if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled('lion/mailer')) {
-            $configPath = $this->basePath . '/config/email.php';
+            $configPath = rtrim($this->basePath, '/') . '/config/email.php';
 
             if (!is_file($configPath)) {
                 return;
@@ -208,26 +266,60 @@ abstract class BootKernel
     }
 
     /**
-     * Initialize the list of web filters.
+     * Initialize the list of web filters from bundle and application directories.
      *
      * @return void
      */
     private function bootMiddleware(): void
     {
-        $configPath = rtrim($this->basePath, '/') . '/config/cors.php';
+        $middleware = $this->resolveMiddleware();
 
-        if (!is_file($configPath)) {
-            return;
+        if ($middleware !== []) {
+            Route::addMiddleware($middleware);
+        }
+    }
+
+    /**
+     * Resolve existing middleware directories for the bundle and application.
+     *
+     * @return array<int, string>
+     */
+    private function resolveMiddlewareDirectories(): array
+    {
+        $bundleRoot = $this->resolveBundleRoot();
+        $basePath = rtrim($this->basePath, '/');
+
+        $candidates = [
+            $bundleRoot . '/src/LionBundle/Middleware',
+            $basePath . '/app/Http/Middleware',
+        ];
+
+        $directories = [];
+
+        foreach (array_unique($candidates) as $directory) {
+            if (is_dir($directory)) {
+                $directories[] = $directory;
+            }
         }
 
-        /** @var array<string, class-string> $middleware */
-        $middleware = require($configPath);
+        return $directories;
+    }
 
-        /** @phpstan-ignore-next-line */
-        if (!is_array($middleware) || $middleware === []) {
-            return;
+    /**
+     * Resolve the root directory of the lion/bundle package.
+     *
+     * @return string
+     */
+    private function resolveBundleRoot(): string
+    {
+        if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled('lion/bundle')) {
+            $path = InstalledVersions::getInstallPath('lion/bundle');
+
+            if ($path !== null && is_dir($path)) {
+                return rtrim($path, '/');
+            }
         }
 
-        Route::addMiddleware($middleware);
+        return dirname(__DIR__, 4);
     }
 }

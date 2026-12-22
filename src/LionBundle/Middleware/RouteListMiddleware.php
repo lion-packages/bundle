@@ -15,16 +15,14 @@ use Lion\Route\Interface\MiddlewareInterface;
 class RouteListMiddleware implements MiddlewareInterface
 {
     /**
+     * Filter name.
+     */
+    public const string NAME = 'route-list';
+
+    /**
      * Security header for accessing protected routes.
      */
     public const string HTTP_HEADER_LION_AUTH = 'HTTP_LION_AUTH';
-
-    /**
-     * Filter name.
-     *
-     * @const NAME
-     */
-    public const string NAME = 'route-list';
 
     /**
      * {@inheritDoc}
