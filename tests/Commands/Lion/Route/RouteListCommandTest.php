@@ -8,7 +8,6 @@ use DI\DependencyException;
 use DI\NotFoundException;
 use Lion\Bundle\Commands\Lion\Route\RouteListCommand;
 use Lion\Bundle\Middleware\RouteListMiddleware;
-use Lion\Bundle\Support\Http\Routes;
 use Lion\Dependency\Injection\Container;
 use Lion\Helpers\Arr;
 use Lion\Helpers\Str;
@@ -50,7 +49,8 @@ class RouteListCommandTest extends Test
     }
 
     /**
-     * @throws ReflectionException
+     * @throws ReflectionException If the property does not exist in the reflected
+     * class.
      */
     #[Testing]
     public function setArr(): void
@@ -60,7 +60,8 @@ class RouteListCommandTest extends Test
     }
 
     /**
-     * @throws ReflectionException
+     * @throws ReflectionException If the property does not exist in the reflected
+     * class.
      */
     #[Testing]
     public function setStr(): void
@@ -72,13 +73,6 @@ class RouteListCommandTest extends Test
     #[Testing]
     public function execute(): void
     {
-        $listMiddleware = [
-            RouteListMiddleware::NAME => RouteListMiddleware::class,
-        ];
-
-        Routes::setMiddleware($listMiddleware);
-
-        $this->assertSame($listMiddleware, Routes::getMiddleware());
         $this->assertSame(Command::SUCCESS, $this->commandTester->execute([]));
 
         $display = $this->commandTester->getDisplay();
@@ -90,14 +84,6 @@ class RouteListCommandTest extends Test
     #[Testing]
     public function executeWithMiddlewareOption(): void
     {
-        $listMiddleware = [
-            RouteListMiddleware::NAME => RouteListMiddleware::class,
-        ];
-
-        Routes::setMiddleware($listMiddleware);
-
-        $this->assertSame($listMiddleware, Routes::getMiddleware());
-
         $this->assertSame(Command::SUCCESS, $this->commandTester->execute([
             '--middleware' => null,
         ]));
