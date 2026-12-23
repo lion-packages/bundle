@@ -2,25 +2,29 @@
 
 declare(strict_types=1);
 
-namespace Lion\Bundle\Helpers\Kernel;
+namespace Lion\Bundle\Kernel;
 
-use Exception;
+use Lion\Bundle\Interface\Kernel\HandleKernelInterface;
 
 /**
  * Console kernel responsible for bootstrapping environment, database,
  * command discovery, and execution.
  */
-final class ApiKernel extends BootKernel
+final class ApiKernel extends BootKernel implements HandleKernelInterface
 {
     /**
-     * ConsoleKernel constructor.
+     * ApiKernel constructor.
      *
      * @param string $basePath Application root path.
      */
     public function __construct(
         protected string $basePath,
     ) {
-        parent::__construct(trim($this->basePath));
+        parent::__construct(
+            basePath: trim($this->basePath),
+            appIndex: true,
+            appEnvironment: BootKernel::KERNEL_API
+        );
     }
 
     /**
@@ -36,11 +40,7 @@ final class ApiKernel extends BootKernel
     }
 
     /**
-     * Bootstrap and execute the console application.
-     *
-     * @return void
-     *
-     * @throws Exception When running fails.
+     * {@inheritDoc}
      *
      * @codeCoverageIgnore
      */

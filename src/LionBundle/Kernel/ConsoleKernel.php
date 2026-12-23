@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Lion\Bundle\Helpers\Kernel;
+namespace Lion\Bundle\Kernel;
 
 use Composer\InstalledVersions;
 use DI\DependencyException;
@@ -10,13 +10,14 @@ use DI\NotFoundException;
 use Exception;
 use Lion\Bundle\Commands\CommandHandler;
 use Lion\Bundle\Helpers\Class\ClassRegistry;
+use Lion\Bundle\Interface\Kernel\HandleKernelInterface;
 use Lion\Command\Command;
 
 /**
  * Console kernel responsible for bootstrapping environment, database,
  * command discovery, and execution.
  */
-final class ConsoleKernel extends BootKernel
+final class ConsoleKernel extends BootKernel implements HandleKernelInterface
 {
     /**
      * ConsoleKernel constructor.
@@ -28,10 +29,14 @@ final class ConsoleKernel extends BootKernel
      */
     public function __construct(
         protected string $basePath,
-        private string $name = 'Lion-Bundle',
+        private readonly string $name = 'Lion-Bundle',
         private readonly array $commandDirectories = [],
     ) {
-        parent::__construct(trim($this->basePath));
+        parent::__construct(
+            basePath: trim($this->basePath),
+            appIndex: false,
+            appEnvironment: BootKernel::KERNEL_CLI
+        );
     }
 
     /**

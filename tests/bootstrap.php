@@ -1,43 +1,32 @@
 <?php
 
-declare(strict_types=1);
-
+/**
+ * -----------------------------------------------------------------------------
+ * Execution start timestamp for the CLI binary.
+ * -----------------------------------------------------------------------------
+ * Used for timing metrics and debugging the command lifecycle.
+ * -----------------------------------------------------------------------------
+ */
 define('LION_START', microtime(true));
 
-define('IS_INDEX', false);
+/**
+ * -----------------------------------------------------------------------------
+ * Composer autoloader.
+ * -----------------------------------------------------------------------------
+ * Registers class autoloading and helpers required before initializing
+ * the console kernel.
+ * -----------------------------------------------------------------------------
+ */
+require_once dirname(__DIR__) . '/vendor/autoload.php';
+
+use Lion\Bundle\Kernel\TestKernel;
 
 /**
  * -----------------------------------------------------------------------------
- * Register The Auto Loader
+ * Console kernel entry point.
  * -----------------------------------------------------------------------------
- * Composer provides a convenient, automatically generated class loader for
- * this application
- * -----------------------------------------------------------------------------
- */
-
-require_once(__DIR__ . '/../vendor/autoload.php');
-
-use Dotenv\Dotenv;
-use Lion\Files\Store;
-
-/**
- * -----------------------------------------------------------------------------
- * Register environment variable loader automatically
- * -----------------------------------------------------------------------------
- * .dotenv provides an easy way to access environment variables with $_ENV
+ * Delegates environment loading, database initialization, command discovery,
+ * and execution to ConsoleKernel, propagating its exit code to the system.
  * -----------------------------------------------------------------------------
  */
-
-if (isSuccess(new Store()->exist(__DIR__ . '/../.env'))) {
-    Dotenv::createMutable(__DIR__ . '/../')->load();
-}
-
-/**
- * -----------------------------------------------------------------------------
- * Start database service
- * -----------------------------------------------------------------------------
- * describe connections to establish connecting to multiple databases
- * -----------------------------------------------------------------------------
- */
-
-require_once(__DIR__ . '/../public/connections.php');
+TestKernel::forTest(dirname(__DIR__))->handle();

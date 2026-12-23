@@ -184,7 +184,7 @@ if (!function_exists('storage_path')) {
     function storage_path(string $path): string
     {
         /** @phpstan-ignore-next-line */
-        return !IS_INDEX ? "storage/{$path}" : "../storage/{$path}";
+        return !APP_INDEX ? "storage/{$path}" : "../storage/{$path}";
     }
 }
 
@@ -199,7 +199,7 @@ if (!function_exists('public_path')) {
     function public_path(string $path): string
     {
         /** @phpstan-ignore-next-line */
-        return !IS_INDEX ? "public/{$path}" : $path;
+        return !APP_INDEX ? "public/{$path}" : $path;
     }
 }
 

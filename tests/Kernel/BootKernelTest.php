@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Helpers\Kernel;
+namespace Tests\Kernel;
 
-use Lion\Bundle\Helpers\Kernel\BootKernel;
+use Lion\Bundle\Kernel\BootKernel;
 use Lion\Test\Test;
 use PHPUnit\Framework\Attributes\Test as Testing;
 use ReflectionException;
@@ -22,7 +22,11 @@ class BootKernelTest extends Test
         $bootKernel = new class($this->tempBasePath) extends BootKernel {
             public function __construct(protected string $basePath)
             {
-                parent::__construct($this->basePath);
+                parent::__construct(
+                    basePath: $this->basePath,
+                    appIndex: false,
+                    appEnvironment: BootKernel::KERNEL_TEST
+                );
             }
         };
 
@@ -35,7 +39,8 @@ class BootKernelTest extends Test
     }
 
     /**
-     * @throws ReflectionException
+     * @throws ReflectionException If the property does not exist in the reflected
+     * class.
      */
     #[Testing]
     public function construct(): void
@@ -44,7 +49,7 @@ class BootKernelTest extends Test
     }
 
     /**
-     * @throws ReflectionException
+     * @throws ReflectionException If the method does not exist.
      */
     #[Testing]
     public function bootDatabaseWithoutConfigFile(): void
@@ -55,12 +60,32 @@ class BootKernelTest extends Test
     }
 
     /**
-     * @throws ReflectionException
+     * @throws ReflectionException If the method does not exist.
      */
     #[Testing]
     public function bootEmailWithEmptyConfig(): void
     {
-        file_put_contents($this->tempBasePath . '/config/email.php', "<?php\n\nreturn [];\n");
+        $content = <<<PHP
+        <?php
+
+        return [
+            'default' => 'default',
+            'accounts' => [
+                env('MAIL_NAME', 'lion-bundle') => [
+                'name' => env('MAIL_NAME', 'lion-bundle'),
+                'type' => env('MAIL_TYPE', 'phpmailer'),
+                'host' => env('MAIL_HOST', 'mailhog'),
+                'username' => env('MAIL_USER_NAME', 'lion-bundle'),
+                'password' => env('MAIL_PASSWORD', 'lion'),
+                'port' => (int) env('MAIL_PORT', 1025),
+                'encryption' => env('MAIL_ENCRYPTION', false),
+                'debug' => env('MAIL_DEBUG', false),
+                ],
+            ],
+        ];
+        PHP;
+
+        file_put_contents($this->tempBasePath . '/config/email.php', $content);
 
         $this->getPrivateMethod('bootEmail');
 

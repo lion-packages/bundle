@@ -1,6 +1,6 @@
 <?php
 
-use Lion\Bundle\Helpers\Kernel\ConsoleKernel;
+use Lion\Bundle\Kernel\ConsoleKernel;
 
 /**
  * -----------------------------------------------------------------------------
@@ -10,14 +10,6 @@ use Lion\Bundle\Helpers\Kernel\ConsoleKernel;
  * -----------------------------------------------------------------------------
  */
 define('LION_START', microtime(true));
-
-/**
- * -----------------------------------------------------------------------------
- * Indicates that the entry point is the CLI rather than the web front
- * controller.
- * -----------------------------------------------------------------------------
- */
-const IS_INDEX = false;
 
 /**
  * -----------------------------------------------------------------------------
