@@ -17,7 +17,7 @@ define('LION_START', microtime(true));
  * the console kernel.
  * -----------------------------------------------------------------------------
  */
-require dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__) . '/vendor/autoload.php';
 
 use Lion\Bundle\Kernel\TestKernel;
 

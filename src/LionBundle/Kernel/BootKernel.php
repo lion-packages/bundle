@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Lion\Bundle\Helpers\Kernel;
+namespace Lion\Bundle\Kernel;
 
 use Composer\InstalledVersions;
 use DI\DependencyException;
@@ -10,6 +10,7 @@ use DI\NotFoundException;
 use Dotenv\Dotenv;
 use Lion\Bundle\Helpers\Class\ClassRegistry;
 use Lion\Bundle\Middleware\RouteListMiddleware;
+use Lion\Database\Connection;
 use Lion\Database\Driver;
 use Lion\Exceptions\Serialize;
 use Lion\Files\Store;
@@ -30,68 +31,37 @@ use RuntimeException;
 abstract class BootKernel
 {
     /**
+     * Core for a console-based application.
+     */
+    public const string KERNEL_CLI = 'cli';
+
+    /**
+     * Core for a test-based application.
+     */
+    public const string KERNEL_TEST = 'test';
+
+    /**
+     * Core for an API-based application.
+     */
+    public const string KERNEL_API = 'api';
+
+    /**
      * BootKernel constructor.
      *
      * @param string $basePath Application root path.
      */
     public function __construct(
         protected string $basePath,
+        private readonly bool $appIndex,
+        private readonly string $appEnvironment
     ) {
-    }
-
-    /**
-     * Discover and validate middleware classes from bundle and application directories.
-     *
-     * @return array<string, class-string<MiddlewareInterface>>
-     */
-    public function resolveMiddleware(): array
-    {
-        $directories = $this->resolveMiddlewareDirectories();
-
-        if ($directories === []) {
-            return [];
+        if (!defined('APP_INDEX')) {
+            define('APP_INDEX', $this->appIndex);
         }
 
-        $registry = new ClassRegistry();
-        $registry->addDirectories($directories);
-
-        /** @var array<int, class-string<MiddlewareInterface>> $classes */
-        $classes = $registry->resolve(MiddlewareInterface::class);
-
-        $middleware = [];
-
-        foreach ($classes as $class) {
-            $constant = $class . '::NAME';
-
-            if (!defined($constant)) {
-                throw new RuntimeException(
-                    sprintf('Middleware [%s] must define the NAME constant.', $class)
-                );
-            }
-
-            $name = constant($constant);
-
-            if (!is_string($name) || $name === '') {
-                throw new RuntimeException(
-                    sprintf('Middleware [%s]::NAME must be a non-empty string.', $class)
-                );
-            }
-
-            if (isset($middleware[$name]) && $middleware[$name] !== $class) {
-                throw new RuntimeException(
-                    sprintf(
-                        'Duplicate middleware NAME [%s] between [%s] and [%s].',
-                        $name,
-                        $middleware[$name],
-                        $class
-                    )
-                );
-            }
-
-            $middleware[$name] = $class;
+        if (!defined('APP_ENVIRONMENT')) {
+            define('APP_ENVIRONMENT', $this->appEnvironment);
         }
-
-        return $middleware;
     }
 
     /**
@@ -103,7 +73,7 @@ abstract class BootKernel
      * @throws MailerAccountConfigException If the parameters are not defined.
      * @throws NotFoundException No entry found for the given name.
      */
-    protected function boot(): void
+    public function boot(): void
     {
         $this->bootEnv();
 
@@ -127,8 +97,7 @@ abstract class BootKernel
     {
         $store = new Store();
 
-        /** @phpstan-ignore-next-line */
-        $fileName = IS_INDEX ? '.env' : '/.env';
+        $fileName = APP_INDEX ? '.env' : '/.env';
 
         if (isSuccess($store->exist($this->basePath . $fileName))) {
             Dotenv::createImmutable($this->basePath)->load();
@@ -149,12 +118,42 @@ abstract class BootKernel
                 return;
             }
 
+            /**
+             * @var array{
+             *      default: string,
+             *      connections: array<string, array{
+             *          type: string,
+             *          host?: string,
+             *          port?: int,
+             *          dbname: string,
+             *          user?: string,
+             *          password?: string,
+             *          options?: array<int, int>
+             *      }>
+             * } $config Database connection configuration.
+             */
             $config = require($configPath);
 
-            if (is_array($config) && $config !== []) {
-                /** @phpstan-ignore-next-line */
-                Driver::run($config);
+            if (!APP_INDEX && APP_ENVIRONMENT === 'test') {
+                /**
+                 * @var array<string, array{
+                 *     type: string,
+                 *     host?: string,
+                 *     port?: int,
+                 *     dbname: string,
+                 *     user?: string,
+                 *     password?: string,
+                 *     options?: array<int, int>
+                 * }> $connections List of defined connections.
+                 */
+                $connections = $config[Connection::CONNECTION_CONNECTIONS];
+
+                if (!defined('NUMBER_OF_ACTIVE_CONNECTIONS')) {
+                    define('NUMBER_OF_ACTIVE_CONNECTIONS', count($connections));
+                }
             }
+
+            Driver::run($config);
         }
     }
 
@@ -174,12 +173,24 @@ abstract class BootKernel
                 return;
             }
 
+            /**
+             * @var array{
+             *     default: string,
+             *     accounts: array<string, array{
+             *          name: string,
+             *          type: string,
+             *          host: string,
+             *          username: string,
+             *          password: string,
+             *          port: int,
+             *          encryption: bool,
+             *          debug?: bool
+             *     }>
+             * } $config List of email account settings.
+             */
             $config = require($configPath);
 
-            if (is_array($config) && $config !== []) {
-                /** @phpstan-ignore-next-line */
-                Mailer::initialize($config);
-            }
+            Mailer::initialize($config['accounts'], $config['default']);
         }
     }
 
@@ -190,6 +201,10 @@ abstract class BootKernel
      */
     private function bootCors(): void
     {
+        if (!APP_INDEX || APP_ENVIRONMENT != BootKernel::KERNEL_API) {
+            return;
+        }
+
         $configPath = rtrim($this->basePath, '/') . '/config/cors.php';
 
         if (!is_file($configPath)) {
@@ -233,6 +248,10 @@ abstract class BootKernel
      */
     private function bootExceptionSerializable(): void
     {
+        if (!APP_INDEX || APP_ENVIRONMENT !== BootKernel::KERNEL_API) {
+            return;
+        }
+
         new Serialize()->exceptionHandler();
     }
 
@@ -246,8 +265,7 @@ abstract class BootKernel
      */
     private function bootRoutes(): void
     {
-        /** @phpstan-ignore-next-line */
-        if (!IS_INDEX) {
+        if (!APP_INDEX || APP_ENVIRONMENT !== BootKernel::KERNEL_API) {
             return;
         }
 
@@ -324,5 +342,60 @@ abstract class BootKernel
         }
 
         return dirname(__DIR__, 4);
+    }
+
+    /**
+     * Discover and validate middleware classes from bundle and application directories.
+     *
+     * @return array<string, class-string<MiddlewareInterface>>
+     */
+    public function resolveMiddleware(): array
+    {
+        $directories = $this->resolveMiddlewareDirectories();
+
+        if ($directories === []) {
+            return [];
+        }
+
+        $registry = new ClassRegistry();
+        $registry->addDirectories($directories);
+
+        /** @var array<int, class-string<MiddlewareInterface>> $classes */
+        $classes = $registry->resolve(MiddlewareInterface::class);
+
+        $middleware = [];
+
+        foreach ($classes as $class) {
+            $constant = $class . '::NAME';
+
+            if (!defined($constant)) {
+                throw new RuntimeException(
+                    sprintf('Middleware [%s] must define the NAME constant.', $class)
+                );
+            }
+
+            $name = constant($constant);
+
+            if (!is_string($name) || $name === '') {
+                throw new RuntimeException(
+                    sprintf('Middleware [%s]::NAME must be a non-empty string.', $class)
+                );
+            }
+
+            if (isset($middleware[$name]) && $middleware[$name] !== $class) {
+                throw new RuntimeException(
+                    sprintf(
+                        'Duplicate middleware NAME [%s] between [%s] and [%s].',
+                        $name,
+                        $middleware[$name],
+                        $class
+                    )
+                );
+            }
+
+            $middleware[$name] = $class;
+        }
+
+        return $middleware;
     }
 }

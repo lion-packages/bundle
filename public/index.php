@@ -1,10 +1,13 @@
 <?php
 
+/**
+ * -----------------------------------------------------------------------------
+ * Execution start timestamp for the HTTP entry point.
+ * -----------------------------------------------------------------------------
+ * Used for timing metrics and debugging the request lifecycle.
+ * -----------------------------------------------------------------------------
+ */
 define('LION_START', microtime(true));
-
-const IS_INDEX = true;
-
-use Lion\Bundle\Helpers\Kernel\ApiKernel;
 
 /**
  * -----------------------------------------------------------------------------
@@ -16,6 +19,8 @@ use Lion\Bundle\Helpers\Kernel\ApiKernel;
  */
 
 require_once(__DIR__ . '/../vendor/autoload.php');
+
+use Lion\Bundle\Kernel\ApiKernel;
 
 /**
  * -----------------------------------------------------------------------------

@@ -6,7 +6,7 @@ namespace Lion\Bundle\Commands\Lion\Route;
 
 use DI\Attribute\Inject;
 use GuzzleHttp\Exception\GuzzleException;
-use Lion\Bundle\Helpers\Kernel\ApiKernel;
+use Lion\Bundle\Kernel\ApiKernel;
 use Lion\Bundle\Support\Http\Fetch;
 use Lion\Command\Command;
 use Lion\Helpers\Arr;
