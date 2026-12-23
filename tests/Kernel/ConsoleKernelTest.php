@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Helpers\Kernel;
+namespace Tests\Kernel;
 
-use Lion\Bundle\Helpers\Kernel\ConsoleKernel;
+use Lion\Bundle\Kernel\ConsoleKernel;
 use Lion\Test\Test;
 use PHPUnit\Framework\Attributes\Test as Testing;
 use ReflectionException;
