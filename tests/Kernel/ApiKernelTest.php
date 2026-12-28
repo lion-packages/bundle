@@ -6,6 +6,7 @@ namespace Tests\Kernel;
 
 use Lion\Bundle\Kernel\ApiKernel;
 use Lion\Test\Test;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test as Testing;
 use ReflectionException;
 
@@ -31,6 +32,7 @@ class ApiKernelTest extends Test
      * @throws ReflectionException
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function construct(): void
     {
         $this->assertSame($this->tempBasePath, $this->getPrivateProperty('basePath'));
@@ -40,6 +42,7 @@ class ApiKernelTest extends Test
      * @throws ReflectionException
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function forApi(): void
     {
         $kernel = ApiKernel::forApi('  ' . $this->tempBasePath . '  ', mutableEnv: true);

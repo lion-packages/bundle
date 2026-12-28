@@ -6,6 +6,7 @@ namespace Tests\Kernel;
 
 use Lion\Bundle\Kernel\BootKernel;
 use Lion\Test\Test;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test as Testing;
 use ReflectionException;
 
@@ -44,6 +45,7 @@ class BootKernelTest extends Test
      * class.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function construct(): void
     {
         $this->assertSame($this->tempBasePath, $this->getPrivateProperty('basePath'));
@@ -53,6 +55,7 @@ class BootKernelTest extends Test
      * @throws ReflectionException If the method does not exist.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function bootDatabaseWithoutConfigFile(): void
     {
         $this->getPrivateMethod('bootDatabase');
@@ -64,6 +67,7 @@ class BootKernelTest extends Test
      * @throws ReflectionException If the method does not exist.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function bootEmailWithEmptyConfig(): void
     {
         $content = <<<PHP

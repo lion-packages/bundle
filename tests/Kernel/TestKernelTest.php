@@ -10,6 +10,7 @@ use Lion\Bundle\Kernel\BootKernel;
 use Lion\Bundle\Kernel\TestKernel;
 use Lion\Mailer\Exceptions\MailerAccountConfigException;
 use Lion\Test\Test;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test as Testing;
 use ReflectionException;
 
@@ -36,6 +37,7 @@ class TestKernelTest extends Test
      * class.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function construct(): void
     {
         $this->assertSame($this->tempBasePath, $this->getPrivateProperty('basePath'));
@@ -48,6 +50,7 @@ class TestKernelTest extends Test
      * class.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function constructTrimsBasePath(): void
     {
         $kernel = new TestKernel(basePath: '  ' . $this->tempBasePath . '  ', mutableEnv: true);
@@ -64,6 +67,7 @@ class TestKernelTest extends Test
      * class.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function forTest(): void
     {
         $kernel = TestKernel::forTest(basePath: '  ' . $this->tempBasePath . '  ', mutableEnv: true);
@@ -81,6 +85,7 @@ class TestKernelTest extends Test
      * @throws NotFoundException No entry found for the given name.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function handle(): void
     {
         $kernel = TestKernel::forTest(
@@ -99,6 +104,7 @@ class TestKernelTest extends Test
      * @throws NotFoundException No entry found for the given name.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function handleWithEmailConfig(): void
     {
         $content = <<<PHP

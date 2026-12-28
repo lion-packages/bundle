@@ -6,6 +6,7 @@ namespace Tests\Kernel;
 
 use Lion\Bundle\Kernel\ConsoleKernel;
 use Lion\Test\Test;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test as Testing;
 use ReflectionException;
 
@@ -46,6 +47,7 @@ class ConsoleKernelTest extends Test
      * class.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function construct(): void
     {
         $this->assertSame($this->tempBasePath, $this->getPrivateProperty('basePath'));
@@ -58,12 +60,13 @@ class ConsoleKernelTest extends Test
      * class.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function constructTrimsBasePath(): void
     {
         $kernel = new ConsoleKernel(
             basePath: '  ' . $this->tempBasePath . '  ',
             mutableEnv: true,
-            name:  self::APP_NAME
+            name: self::APP_NAME
         );
 
         $this->initReflection($kernel);
@@ -76,6 +79,7 @@ class ConsoleKernelTest extends Test
      * class.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function forCli(): void
     {
         $kernel = ConsoleKernel::forCli(
@@ -103,6 +107,7 @@ class ConsoleKernelTest extends Test
      * class.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function forNpm(): void
     {
         $kernel = ConsoleKernel::forNpm(
@@ -129,6 +134,7 @@ class ConsoleKernelTest extends Test
      * @throws ReflectionException If the method does not exist.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function defaultCommandDirectories(): void
     {
         $directories = $this->getPrivateMethod('defaultCommandDirectories');
@@ -146,6 +152,7 @@ class ConsoleKernelTest extends Test
      * @throws ReflectionException If the method does not exist.
      */
     #[Testing]
+    #[RunInSeparateProcess]
     public function resolveBundleRoot(): void
     {
         $resolvedPath = $this->getPrivateMethod('resolveBundleRoot');
