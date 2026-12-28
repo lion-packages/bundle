@@ -19,7 +19,7 @@ define('LION_START', microtime(true));
  * the console kernel.
  * -----------------------------------------------------------------------------
  */
-require_once __DIR__ . '/vendor/autoload.php';
+require_once(__DIR__ . '/vendor/autoload.php');
 
 /**
  * -----------------------------------------------------------------------------
@@ -29,4 +29,8 @@ require_once __DIR__ . '/vendor/autoload.php';
  * and execution to ConsoleKernel, propagating its exit code to the system.
  * -----------------------------------------------------------------------------
  */
-ConsoleKernel::forCli(__DIR__)->handle();
+ConsoleKernel::forCli(
+    basePath: __DIR__,
+    mutableEnv: true
+)
+    ->handle();

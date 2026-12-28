@@ -246,6 +246,7 @@ class RouteListCommand extends Command
             }
         }
 
-        $this->configMiddleware = ApiKernel::forApi((string) getcwd())->resolveMiddleware();
+        $this->configMiddleware = ApiKernel::forApi(basePath: (string) getcwd(), mutableEnv: true)
+            ->resolveMiddleware();
     }
 }

@@ -4,7 +4,7 @@
     xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/13.0/phpunit.xsd"
     backupGlobals="false"
     backupStaticProperties="false"
-    bootstrap="tests/bootstrap.php"
+    bootstrap="config/bootstrap.test.php"
     cacheDirectory="tests/PHPUnit/build/cache"
     recordTestRunHistory="true"
     colors="true"

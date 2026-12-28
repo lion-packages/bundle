@@ -14,8 +14,8 @@ use Lion\Bundle\Interface\Kernel\HandleKernelInterface;
 use Lion\Command\Command;
 
 /**
- * Console kernel responsible for bootstrapping environment, database,
- * command discovery, and execution.
+ * Console kernel responsible for bootstrapping environment, database, command
+ * discovery, and execution.
  */
 final class ConsoleKernel extends BootKernel implements HandleKernelInterface
 {
@@ -23,17 +23,21 @@ final class ConsoleKernel extends BootKernel implements HandleKernelInterface
      * ConsoleKernel constructor.
      *
      * @param string $basePath Application root path.
+     * @param bool $mutableEnv Whether environment variables from .env should
+     * overwrite existing ones.
      * @param string $name Console application name.
      * @param array<int, string> $commandDirectories Directories to scan for
      * commands.
      */
     public function __construct(
         protected string $basePath,
+        bool $mutableEnv,
         private readonly string $name = 'Lion-Bundle',
         private readonly array $commandDirectories = [],
     ) {
         parent::__construct(
             basePath: trim($this->basePath),
+            mutableEnv: $mutableEnv,
             appIndex: false,
             appEnvironment: BootKernel::KERNEL_CLI
         );
@@ -43,37 +47,58 @@ final class ConsoleKernel extends BootKernel implements HandleKernelInterface
      * Create a console kernel configured for the default Lion CLI binary.
      *
      * @param string $basePath Application root path.
+     * @param bool $mutableEnv Whether environment variables from .env should
+     * overwrite existing ones.
      * @param string $name Console application name.
      *
-     * @return self
+     * @return HandleKernelInterface
      */
-    public static function forCli(string $basePath, string $name = 'Lion-Bundle'): self
-    {
+    public static function forCli(
+        string $basePath,
+        bool $mutableEnv,
+        string $name = 'Lion-Bundle'
+    ): HandleKernelInterface {
         $bundleRoot = self::resolveBundleRoot();
 
-        return new self($basePath, $name, [
-            $bundleRoot . '/src/LionBundle/Commands/Lion',
-            $basePath . '/src/LionBundle/Commands/Lion',
-            $basePath . '/app/Console/Commands',
-        ]);
+        return new self(
+            basePath: $basePath,
+            mutableEnv: $mutableEnv,
+            name: $name,
+            commandDirectories: [
+                $bundleRoot . '/src/LionBundle/Commands/Lion',
+                $basePath . '/src/LionBundle/Commands/Lion',
+                $basePath . '/app/Console/Commands',
+            ]
+        );
     }
 
     /**
      * Create a console kernel configured for the NPM CLI binary.
      *
      * @param string $basePath Application root path.
+     * @param bool $mutableEnv Whether environment variables from .env should
+     * overwrite existing ones.
      * @param string $name Console application name.
      *
-     * @return self
+     * @return HandleKernelInterface
      */
-    public static function forNpm(string $basePath, string $name = 'Lion-Bundle'): self
-    {
+    public static function forNpm(
+        string $basePath,
+        bool $mutableEnv,
+        string $name = 'Lion-Bundle'
+    ): HandleKernelInterface {
         $bundleRoot = self::resolveBundleRoot();
 
-        return new self($basePath, $name, [
-            $bundleRoot . '/src/LionBundle/Commands/Npm',
-            $basePath . '/src/LionBundle/Commands/Npm',
-        ]);
+        return new self(
+            basePath: $basePath,
+            mutableEnv: $mutableEnv,
+            name: $name,
+            commandDirectories: [
+                $bundleRoot . '/src/LionBundle/Commands/Npm',
+                $basePath . '/src/LionBundle/Commands/Npm',
+                $basePath . '/app/Console/Commands/Npm',
+            ]
+        );
     }
 
     /**

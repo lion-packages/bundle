@@ -2,31 +2,36 @@
 
 /**
  * -----------------------------------------------------------------------------
- * Execution start timestamp for the CLI binary.
+ * Execution start timestamp for the HTTP entry point.
  * -----------------------------------------------------------------------------
- * Used for timing metrics and debugging the command lifecycle.
+ * Used for timing metrics and debugging the request lifecycle.
  * -----------------------------------------------------------------------------
  */
 define('LION_START', microtime(true));
 
 /**
  * -----------------------------------------------------------------------------
- * Composer autoloader.
+ * Register The Auto Loader
  * -----------------------------------------------------------------------------
- * Registers class autoloading and helpers required before initializing
- * the console kernel.
+ * Composer provides a convenient, automatically generated class loader for
+ * this application
  * -----------------------------------------------------------------------------
  */
-require_once dirname(__DIR__) . '/vendor/autoload.php';
 
-use Lion\Bundle\Kernel\TestKernel;
+require_once(__DIR__ . '/../vendor/autoload.php');
+
+use Lion\Bundle\Kernel\ApiKernel;
 
 /**
  * -----------------------------------------------------------------------------
- * Console kernel entry point.
+ * API kernel entry point.
  * -----------------------------------------------------------------------------
  * Delegates environment loading, database initialization, command discovery,
  * and execution to ConsoleKernel, propagating its exit code to the system.
  * -----------------------------------------------------------------------------
  */
-TestKernel::forTest(dirname(__DIR__))->handle();
+ApiKernel::forApi(
+    basePath: __DIR__ . '/../',
+    mutableEnv: true
+)
+    ->handle();
