@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lion\Bundle\Kernel;
 
+use Closure;
 use Composer\InstalledVersions;
 use DI\DependencyException;
 use DI\NotFoundException;
@@ -123,7 +124,7 @@ abstract class BootKernel
     private function bootDatabase(): void
     {
         if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled('lion/database')) {
-            $configPath = rtrim($this->basePath, '/') . '/config/database.php';
+            $configPath = $this->basePath . '/config/database.php';
 
             if (!is_file($configPath)) {
                 return;
@@ -145,7 +146,7 @@ abstract class BootKernel
              */
             $config = require($configPath);
 
-            if (!APP_INDEX && APP_ENVIRONMENT === 'test') {
+            if (!APP_INDEX && APP_ENVIRONMENT === self::KERNEL_TEST) {
                 /**
                  * @var array<string, array{
                  *     type: string,
@@ -178,7 +179,7 @@ abstract class BootKernel
     private function bootEmail(): void
     {
         if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled('lion/mailer')) {
-            $configPath = rtrim($this->basePath, '/') . '/config/email.php';
+            $configPath = $this->basePath . '/config/email.php';
 
             if (!is_file($configPath)) {
                 return;
@@ -284,7 +285,20 @@ abstract class BootKernel
             return;
         }
 
-        new Serialize()->exceptionHandler();
+        $configPath = $this->basePath . '/config/exception.handler.php';
+
+        if (!is_file($configPath)) {
+            return;
+        }
+
+        /** @var array{ addInformation: bool, callback: Closure|null } $serializeConfig */
+        $serializeConfig = require($configPath);
+
+        new Serialize()
+            ->exceptionHandler(
+                callback: $serializeConfig['callback'],
+                addInformation: $serializeConfig['addInformation']
+            );
     }
 
     /**
@@ -305,7 +319,7 @@ abstract class BootKernel
 
         $this->bootMiddleware();
 
-        $configPath = rtrim($this->basePath, '/') . '/routes/web.php';
+        $configPath = $this->basePath . '/routes/web.php';
 
         if (!is_file($configPath)) {
             return;
@@ -341,11 +355,9 @@ abstract class BootKernel
     {
         $bundleRoot = $this->resolveBundleRoot();
 
-        $basePath = rtrim($this->basePath, '/');
-
         $candidates = [
             $bundleRoot . '/src/LionBundle/Middleware',
-            $basePath . '/app/Http/Middleware',
+            $this->basePath . '/app/Http/Middleware',
         ];
 
         $directories = [];
