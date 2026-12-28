@@ -17,9 +17,7 @@ define('LION_START', microtime(true));
  * the console kernel.
  * -----------------------------------------------------------------------------
  */
-echo(dirname(__DIR__));
-return;
-require_once(dirname(__DIR__) . 'vendor/autoload.php');
+require_once(__DIR__ . '/../vendor/autoload.php');
 
 use Lion\Bundle\Kernel\TestKernel;
 
@@ -32,7 +30,7 @@ use Lion\Bundle\Kernel\TestKernel;
  * -----------------------------------------------------------------------------
  */
 TestKernel::forTest(
-    basePath: dirname(__DIR__),
+    basePath: __DIR__ . '/../',
     mutableEnv: true
 )
     ->handle();

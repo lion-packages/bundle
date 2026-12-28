@@ -49,9 +49,14 @@ abstract class BootKernel
      * BootKernel constructor.
      *
      * @param string $basePath Application root path.
+     * @param bool $appIndex Whether the kernel runs from the web index entry point.
+     * @param string $appEnvironment Application runtime environment identifier.
+     * @param bool $mutableEnv Whether environment variables from .env should
+     * overwrite existing ones.
      */
     public function __construct(
         protected string $basePath,
+        private readonly bool $mutableEnv,
         private readonly bool $appIndex,
         private readonly string $appEnvironment
     ) {
@@ -97,11 +102,17 @@ abstract class BootKernel
     {
         $store = new Store();
 
-        $fileName = APP_INDEX ? '.env' : '/.env';
+        $envPath = $this->basePath . '/.env';
 
-        if (isSuccess($store->exist($this->basePath . $fileName))) {
-            Dotenv::createImmutable($this->basePath)->load();
+        if (!isSuccess($store->exist($envPath))) {
+            return;
         }
+
+        $dotenv = $this->mutableEnv
+            ? Dotenv::createMutable($this->basePath)
+            : Dotenv::createImmutable($this->basePath);
+
+        $dotenv->load();
     }
 
     /**
@@ -308,6 +319,7 @@ abstract class BootKernel
     private function resolveMiddlewareDirectories(): array
     {
         $bundleRoot = $this->resolveBundleRoot();
+
         $basePath = rtrim($this->basePath, '/');
 
         $candidates = [
@@ -358,6 +370,7 @@ abstract class BootKernel
         }
 
         $registry = new ClassRegistry();
+
         $registry->addDirectories($directories);
 
         /** @var array<int, class-string<MiddlewareInterface>> $classes */
