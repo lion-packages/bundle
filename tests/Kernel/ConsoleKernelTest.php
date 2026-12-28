@@ -27,7 +27,11 @@ class ConsoleKernelTest extends Test
 
         mkdir($this->tempBasePath . '/app/Console/Commands', 0777, true);
 
-        $consoleKernel = new ConsoleKernel($this->tempBasePath, self::APP_NAME);
+        $consoleKernel = new ConsoleKernel(
+            basePath: $this->tempBasePath,
+            mutableEnv: true,
+            name: self::APP_NAME
+        );
 
         $this->initReflection($consoleKernel);
     }
@@ -56,7 +60,11 @@ class ConsoleKernelTest extends Test
     #[Testing]
     public function constructTrimsBasePath(): void
     {
-        $kernel = new ConsoleKernel('  ' . $this->tempBasePath . '  ', self::APP_NAME);
+        $kernel = new ConsoleKernel(
+            basePath: '  ' . $this->tempBasePath . '  ',
+            mutableEnv: true,
+            name:  self::APP_NAME
+        );
 
         $this->initReflection($kernel);
 
@@ -70,7 +78,11 @@ class ConsoleKernelTest extends Test
     #[Testing]
     public function forCli(): void
     {
-        $kernel = ConsoleKernel::forCli($this->tempBasePath, self::APP_NAME);
+        $kernel = ConsoleKernel::forCli(
+            basePath: $this->tempBasePath,
+            mutableEnv: true,
+            name: self::APP_NAME
+        );
 
         $this->initReflection($kernel);
 
@@ -93,7 +105,11 @@ class ConsoleKernelTest extends Test
     #[Testing]
     public function forNpm(): void
     {
-        $kernel = ConsoleKernel::forNpm($this->tempBasePath, self::APP_NAME);
+        $kernel = ConsoleKernel::forNpm(
+            basePath: $this->tempBasePath,
+            mutableEnv: true,
+            name: self::APP_NAME
+        );
 
         $this->initReflection($kernel);
 
@@ -105,6 +121,7 @@ class ConsoleKernelTest extends Test
         $this->assertSame([
             $bundleRoot . '/src/LionBundle/Commands/Npm',
             $this->tempBasePath . '/src/LionBundle/Commands/Npm',
+            $this->tempBasePath . '/app/Console/Commands/Npm',
         ], $this->getPrivateProperty('commandDirectories'));
     }
 

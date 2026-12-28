@@ -23,7 +23,7 @@ class TestKernelTest extends Test
 
         mkdir($this->tempBasePath . '/config', 0777, true);
 
-        $this->initReflection(new TestKernel($this->tempBasePath));
+        $this->initReflection(new TestKernel(basePath: $this->tempBasePath, mutableEnv: true));
     }
 
     protected function tearDown(): void
@@ -50,7 +50,7 @@ class TestKernelTest extends Test
     #[Testing]
     public function constructTrimsBasePath(): void
     {
-        $kernel = new TestKernel('  ' . $this->tempBasePath . '  ');
+        $kernel = new TestKernel(basePath: '  ' . $this->tempBasePath . '  ', mutableEnv: true);
 
         $this->initReflection($kernel);
 
@@ -66,7 +66,7 @@ class TestKernelTest extends Test
     #[Testing]
     public function forTest(): void
     {
-        $kernel = TestKernel::forTest('  ' . $this->tempBasePath . '  ');
+        $kernel = TestKernel::forTest(basePath: '  ' . $this->tempBasePath . '  ', mutableEnv: true);
 
         $this->initReflection($kernel);
 
@@ -83,7 +83,10 @@ class TestKernelTest extends Test
     #[Testing]
     public function handle(): void
     {
-        $kernel = TestKernel::forTest($this->tempBasePath);
+        $kernel = TestKernel::forTest(
+            basePath: $this->tempBasePath,
+            mutableEnv: true
+        );
 
         $kernel->handle();
 
@@ -120,7 +123,10 @@ class TestKernelTest extends Test
 
         file_put_contents($this->tempBasePath . '/config/email.php', $content);
 
-        $kernel = TestKernel::forTest($this->tempBasePath);
+        $kernel = TestKernel::forTest(
+            basePath: $this->tempBasePath,
+            mutableEnv: true
+        );
 
         $kernel->handle();
 

@@ -24,6 +24,7 @@ class BootKernelTest extends Test
             {
                 parent::__construct(
                     basePath: $this->basePath,
+                    mutableEnv: true,
                     appIndex: false,
                     appEnvironment: BootKernel::KERNEL_TEST
                 );

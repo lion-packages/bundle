@@ -19,7 +19,7 @@ class ApiKernelTest extends Test
 
         mkdir($this->tempBasePath . '/config', 0777, true);
 
-        $this->initReflection(new ApiKernel($this->tempBasePath));
+        $this->initReflection(new ApiKernel(basePath: $this->tempBasePath, mutableEnv: true));
     }
 
     protected function tearDown(): void
@@ -42,7 +42,7 @@ class ApiKernelTest extends Test
     #[Testing]
     public function forApi(): void
     {
-        $kernel = ApiKernel::forApi('  ' . $this->tempBasePath . '  ');
+        $kernel = ApiKernel::forApi('  ' . $this->tempBasePath . '  ', mutableEnv: true);
 
         $this->initReflection($kernel);
 
