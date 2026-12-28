@@ -212,7 +212,7 @@ abstract class BootKernel
      */
     private function bootCors(): void
     {
-        if (!APP_INDEX || APP_ENVIRONMENT != BootKernel::KERNEL_API) {
+        if (!APP_INDEX || APP_ENVIRONMENT !== BootKernel::KERNEL_API) {
             return;
         }
 
@@ -222,17 +222,25 @@ abstract class BootKernel
             return;
         }
 
-        /** @var array<string, bool|int|string> $headers */
-        $headers = require($configPath);
+        /** @var array<string, mixed> $config */
+        $config = require($configPath);
 
-        /** @phpstan-ignore-next-line */
-        if (!is_array($headers) || $headers === []) {
+        if ($config === []) {
             return;
         }
+
+        /** @var array<string, bool|int|string> $headers */
+        $headers = isset($config['headers']) && is_array($config['headers'])
+            ? $config['headers']
+            : $config;
 
         foreach ($headers as $name => $value) {
             /** @phpstan-ignore-next-line */
             if (!is_string($name) || $value === null || $value === '') {
+                continue;
+            }
+
+            if (in_array($name, ['headers', 'remove_headers', 'ini'], true)) {
                 continue;
             }
 
@@ -247,9 +255,22 @@ abstract class BootKernel
             exit(0);
         }
 
-        @ini_set('expose_php', 'off');
+        if (isset($config['remove_headers']) && is_array($config['remove_headers'])) {
+            foreach ($config['remove_headers'] as $headerName) {
+                if (is_string($headerName) && $headerName !== '') {
+                    @header_remove($headerName);
+                }
+            }
+        }
 
-        @header_remove('X-Powered-By');
+        if (isset($config['ini']) && is_array($config['ini'])) {
+            foreach ($config['ini'] as $option => $value) {
+                if (is_string($option) && $option !== '' && $value !== null && $value !== '') {
+                    /** @phpstan-ignore-next-line */
+                    @ini_set($option, (string) $value);
+                }
+            }
+        }
     }
 
     /**
